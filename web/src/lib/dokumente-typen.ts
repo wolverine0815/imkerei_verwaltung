@@ -6,7 +6,7 @@
 // "DOKUMENT" sind die frei hochgeladenen Dokumente mit Kategorie (siehe
 // `kategorie` unten) - die anderen sind die schon vorher vorhandenen,
 // jeweils an eine eigene fachliche Stelle gebundenen Dokumentarten.
-export type DokumentTyp = "DOKUMENT" | "BEHANDLUNGSNACHWEIS" | "MEDIKAMENTENBELEG" | "ZUCHTKARTE" | "LAGERLISTE";
+export type DokumentTyp = "DOKUMENT" | "BEHANDLUNGSNACHWEIS" | "MEDIKAMENTENBELEG" | "ZUCHTKARTE" | "LAGERLISTE" | "STOCKKARTE";
 
 export const DOKUMENT_TYP_LABEL: Record<DokumentTyp, string> = {
   DOKUMENT: "Dokument",
@@ -14,6 +14,7 @@ export const DOKUMENT_TYP_LABEL: Record<DokumentTyp, string> = {
   MEDIKAMENTENBELEG: "Medikamenten-Beleg",
   ZUCHTKARTE: "Zuchtkarte",
   LAGERLISTE: "Lagerliste",
+  STOCKKARTE: "Stockkarte",
 };
 
 export type DokumentEintrag = {

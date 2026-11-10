@@ -64,6 +64,7 @@ const MASSNAHMEN_TEXT: Record<Faelligkeit, string> = {
   ohne: "text-foreground",
 };
 import { StandSammelAktionen } from "@/components/stand-sammel-aktionen";
+import { StockkartenKarte } from "@/components/stockkarten-karte";
 import { letzteBewertungenLaden, letzteWabenzahlenLaden } from "@/lib/letzte-durchsicht";
 import { wabenbestaendeLaden } from "@/lib/wabenbestand";
 import { jetztAlsInputWert } from "@/lib/datum";
@@ -1061,6 +1062,8 @@ export default async function BienenstandDetailPage({
           </div>
         )}
       </div>
+
+      <StockkartenKarte bienenstandId={bienenstand.id} />
 
       {!aus.includes("dokumente") && (
         <div className="flex flex-col gap-4">

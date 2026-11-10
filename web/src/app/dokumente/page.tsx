@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { belegLoeschen, dokumentLoeschen, lagerlisteLoeschen, nachweisLoeschen } from "@/lib/actions";
+import { stockkarteLoeschen } from "@/lib/stockkarte-actions";
 import { Card, LinkKnopf, knopfKlassen } from "@/components/ui";
 import { IconQrCode, IconWinkelRechts } from "@/components/icons";
 import { DokumenteListe, type DokumentListenEintrag } from "@/components/dokumente-liste";
@@ -43,6 +44,8 @@ export default async function DokumentePage() {
         return { ...dokument, loeschenAction: lagerlisteLoeschen.bind(null, dokument.id) };
       case "MEDIKAMENTENBELEG":
         return { ...dokument, loeschenAction: belegLoeschen.bind(null, dokument.id) };
+      case "STOCKKARTE":
+        return { ...dokument, loeschenAction: stockkarteLoeschen.bind(null, dokument.id) };
       case "ZUCHTKARTE":
       default:
         return dokument;
@@ -57,7 +60,7 @@ export default async function DokumentePage() {
           <h1 className="text-2xl font-semibold tracking-tight">Dokumente</h1>
           <p className="text-sm text-muted">
             Hochgeladene Dokumente nach Kategorie, dazu Behandlungsnachweise,
-            Medikamenten-Belege, Zuchtkarten und Lagerlisten an einer Stelle.
+            Medikamenten-Belege, Zuchtkarten, Lagerlisten und Stockkarten an einer Stelle.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

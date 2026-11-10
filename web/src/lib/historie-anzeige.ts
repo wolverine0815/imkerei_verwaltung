@@ -35,6 +35,7 @@ export const MODELL_NAMEN: Record<string, string> = {
   nutzer: "Helfer-Zugang",
   nachweisDatei: "Nachweis-PDF",
   lagerlisteDatei: "Lagerliste-PDF",
+  stockkarteDatei: "Stockkarte-PDF",
 };
 
 export function modellName(modell: string): string {

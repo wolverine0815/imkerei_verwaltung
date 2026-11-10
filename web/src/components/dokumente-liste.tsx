@@ -23,6 +23,7 @@ const TYP_FARBE: Record<DokumentTyp, string> = {
   MEDIKAMENTENBELEG: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
   ZUCHTKARTE: "bg-ok-flaeche text-ok",
   LAGERLISTE: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300",
+  STOCKKARTE: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
 };
 
 // Filter-Chips ergeben sich aus dem, was tatsächlich geladen wurde - bei

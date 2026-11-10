@@ -13,6 +13,7 @@ import {
   koeniginUmweiseln,
 } from "@/lib/actions";
 import { DokumenteMiniListe } from "@/components/dokumente-mini-liste";
+import { StockkartenKarte } from "@/components/stockkarten-karte";
 import { Card, knopfKlassen } from "@/components/ui";
 import { SaisonAufklappbar } from "@/components/saison-aufklappbar";
 import { zuckerIstNaeherung, zuckerNaeherungKg, type FuetterungsEinheit } from "@/lib/fuetterung-zucker";
@@ -839,6 +840,8 @@ export default async function VolkDetailPage({
           />
         </Card>
       )}
+
+      <StockkartenKarte volkId={volk.id} />
 
       {/* Der Verlauf liegt auf einer eigenen getönten Fläche (am Handy über
           die volle Breite), damit er sich vom Volk-Kopf darüber abhebt. */}
