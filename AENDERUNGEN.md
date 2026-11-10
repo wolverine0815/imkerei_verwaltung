@@ -17,6 +17,7 @@ Neue Abschnitte kommen oben hin.
 ## Unveröffentlicht
 
 - Installation ohne Docker auf einem Uberspace: Skripte für Einrichtung und Update, gebaut wird auf dem eigenen Rechner, Beschreibung in `installation/LIESMICH.md`.
+- Neu unter Einstellungen: **Waagen**. Einmal eingeschaltet, zeigt die Stockkarte die Werte einer Wolf-Bienenstockwaage der letzten 14 Tage, dazu gibt es den Menüpunkt Waagen und je Stand die Grünlandtemperatursumme. Die Werte holt der Server selbst, stündlich, von November bis Februar einmal am Tag. Tage ohne Messung und Stände ohne Waage füllt ein Wetterdienst (Open-Meteo) auf, dafür braucht der Stand Koordinaten.
 
 ## 1.3.0 (Sicherheitsupdate)
 
