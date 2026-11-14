@@ -24,7 +24,18 @@ export type ApibioStatus = {
   organic: { status: "ORGANIC" | "CONVERSION" | "CONVENTIONAL"; since: string | null };
   rules: { harvestReportDays: number; yearReportDeadline: string };
   proposals: { harvests: number; packagings: number };
+  /// Laufende Kontrolle, null = keine. Stockkarten nur bei acceptsDocuments.
+  inspection?: {
+    year: number;
+    acceptsDocuments: boolean;
+    since: string;
+    documentsRequest: string | null;
+    stockCards: number;
+  } | null;
 };
+
+/// Antwort auf POST /inspection-documents (eine Datei je Anfrage).
+export type DokumentErgebnis = { result: "created" | "replaced" | "unchanged" | "rejected"; error?: string; documentId?: string };
 
 export type ZeilenErgebnis = { sourceId: string; result: string; error?: string };
 
@@ -61,7 +72,7 @@ function fehlerText(status: number, vonApibio: string | undefined): ApibioAntwor
   if (status === 403) {
     return { ok: false, status, folge: "aufhoeren", text: vonApibio || "Der Zugang ist in der APIBIO Verwaltung gesperrt." };
   }
-  if (status === 413) return { ok: false, status, folge: "teilen", text: "Die Anfrage war zu groß." };
+  if (status === 413) return { ok: false, status, folge: "teilen", text: vonApibio || "Die Anfrage war zu groß." };
   if (status === 422) {
     return { ok: false, status, folge: "fehler", text: vonApibio || "APIBIO konnte die Anfrage nicht lesen." };
   }
@@ -71,7 +82,9 @@ function fehlerText(status: number, vonApibio: string | undefined): ApibioAntwor
   return { ok: false, status, folge: "fehler", text: vonApibio || `Unerwartete Antwort von APIBIO (Status ${status}).` };
 }
 
-/// Eine Anfrage an `<adresse>/api/v1/<pfad>`.
+/// Eine Anfrage an `<adresse>/api/v1/<pfad>`. `inhalt` als FormData geht als
+/// multipart/form-data (Datei), sonst als JSON. Den Content-Type für FormData
+/// setzt fetch selbst, samt Trennzeichen.
 export async function apibioAnfrage<T>(
   adresse: string,
   schluessel: string,
@@ -86,10 +99,10 @@ export async function apibioAnfrage<T>(
       method: methode,
       headers: {
         authorization: `Bearer ${schluessel.trim()}`,
-        "content-type": "application/json; charset=utf-8",
+        ...(inhalt instanceof FormData ? {} : { "content-type": "application/json; charset=utf-8" }),
         accept: "application/json",
       },
-      body: inhalt === undefined ? undefined : JSON.stringify(inhalt),
+      body: inhalt === undefined ? undefined : inhalt instanceof FormData ? inhalt : JSON.stringify(inhalt),
       redirect: "manual",
       signal: AbortSignal.timeout(ZEITLIMIT_MS),
       cache: "no-store",

@@ -1691,6 +1691,17 @@ model ApibioEinstellung {
   bioSeit                  String?
   offeneVorschlaege        Int?
 
+  /// Laufende Kontrolle bei APIBIO (status.inspection), leer = keine. Nur
+  /// solange `kontrolleNimmtAn`, lassen sich Stockkarten dorthin schicken.
+  kontrolleJahr            Int?
+  kontrolleNimmtAn         Boolean   @default(false)
+  /// Stockkarten ab diesem Tag ("JJJJ-MM-TT").
+  kontrolleSeit            String?
+  /// Was der Kontrolleur noch braucht, Text von APIBIO.
+  kontrolleBedarf          String?
+  /// So viele Stockkarten liegen dort schon.
+  kontrolleStockkarten     Int?
+
   /// Letzter Sendelauf und sein Fehler (leer = ging durch).
   letzterLauf              DateTime?
   letzterFehler            String?
@@ -1708,7 +1719,8 @@ model ApibioEinstellung {
 /// neu, geändert oder gelöscht ist, und schickt nur das.
 model ApibioUebertragung {
   id        String   @id @default(cuid())
-  /// "stand", "lager", "ernte" oder "abfuellung".
+  /// "stand", "lager", "ernte", "abfuellung" oder "stockkarte" (je Volk, an
+  /// die Kontrolle; Prüfwert über den Inhalt, nicht über die PDF-Datei).
   art       String
   /// id des Datensatzes in der Imkereiverwaltung (sourceId bei APIBIO).
   quelleId  String

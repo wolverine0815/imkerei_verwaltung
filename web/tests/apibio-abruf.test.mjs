@@ -42,6 +42,22 @@ test("Anfrage: Kopf, Methode, keine Weiterleitung", async () => {
   assert.equal(gesehen.optionen.body, JSON.stringify({ sites: [] }));
 });
 
+test("Datei: multipart ohne eigenen Content-Type", async () => {
+  let gesehen;
+  const holen = async (url, optionen) => {
+    gesehen = optionen;
+    return new Response(JSON.stringify({ result: "created", documentId: "d1" }), { status: 200 });
+  };
+  const formular = new FormData();
+  formular.append("file", new Blob(["%PDF-1.4"], { type: "application/pdf" }), "Stockkarte.pdf");
+  formular.append("sourceId", "volk-1");
+  const ergebnis = await abruf.apibioAnfrage("https://x.de", SCHLUESSEL, "POST", "inspection-documents", formular, holen);
+  assert.deepEqual(ergebnis, { ok: true, daten: { result: "created", documentId: "d1" } });
+  assert.equal(gesehen.body, formular);
+  assert.equal("content-type" in gesehen.headers, false, "fetch setzt den Content-Type samt Trennzeichen selbst");
+  assert.equal(gesehen.headers.authorization, `Bearer ${SCHLUESSEL}`);
+});
+
 test("401 und 403: aufhören, Schlüssel nie im Text", async () => {
   const ungueltig = await abruf.apibioAnfrage("https://x.de", SCHLUESSEL, "GET", "status", undefined, antwort(401, { error: "Schlüssel unbekannt." }));
   assert.equal(ungueltig.folge, "aufhoeren");

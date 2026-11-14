@@ -21,6 +21,7 @@ Neue Abschnitte kommen oben hin.
 - Stockkarte als PDF: Auf der Seite eines Volkes lässt sich die Stockkarte einer Saison oder des ganzen Verlaufs als PDF erstellen, mit Steckbrief, Kennzahlen je Saison, kleinen Diagrammen und allen Einträgen in einer Tabelle. Auf der Seite eines Stands gibt es das für alle Völker in einer Datei. Ein neuer Export derselben Saison ersetzt den alten, die Dateien liegen auch unter Dokumente.
 - Bio-Status je Volk (Bio, in Umstellung, konventionell) unter Bearbeiten, sichtbar in der Völkerliste. Lagerbuchungen merken sich, ob die Ware Bio oder konventionell ist: beim Einlagern wählbar, bei der Ernte an der Stockkarte aus dem Volk vorbelegt, beim Abfüllen von der Quelle übernommen.
 - Neu unter Einstellungen: **APIBIO**. Mitglieder des Vereins APIBIO schicken Bienenstände, Lager, Ernten und Abfüllungen an die APIBIO Verwaltung, von Hand oder automatisch. Ernten und Abfüllungen kommen dort als Vorschlag an. Völker, Behandlungen, Preise, Käufer, Notizen und Fotos bleiben in der App.
+- Stockkarten an die APIBIO-Kontrolle: Läuft bei APIBIO die Kontrolle, schickt die App auf Knopfdruck je Volk die Stockkarte als PDF dorthin, ab dem Tag, den APIBIO nennt. Nie automatisch, die Seite weist darauf hin, dass Stockkarten Völker und Behandlungen zeigen.
 
 ## 1.3.0 (Sicherheitsupdate)
 

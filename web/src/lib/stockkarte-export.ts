@@ -382,11 +382,26 @@ function saisonAufbereiten(jahr: number, volk: GeladenesVolk, zeilen: Stockkarte
   return { jahr, zeilen, kennzahlen, diagramme, bewertung };
 }
 
+// Nur was ab `ab` geschah, z.B. für die Kontrolle bei APIBIO ("Stockkarten
+// ab dem 20.08.2025"). Gefiltert wird gleich nach dem Laden, damit auch die
+// Kennzahlen und Diagramme nur diesen Zeitraum zeigen.
+function abDatum(volk: GeladenesVolk, ab: Date): GeladenesVolk {
+  return {
+    ...volk,
+    eintraege: volk.eintraege.filter((eintrag) => eintrag.datum >= ab),
+    behandlungen: volk.behandlungen.filter((eintrag) => eintrag.behandlung.datum >= ab),
+    bioVerfahren: volk.bioVerfahren.filter((eintrag) => eintrag.verfahren.beginn >= ab),
+    koeniginEreignisse: volk.koeniginEreignisse.filter((ereignis) => ereignis.datum >= ab),
+  };
+}
+
 /// Lädt ein Volk und bereitet seine Stockkarte auf. `jahr` begrenzt auf eine
-/// Saison, ohne Angabe kommt der ganze Verlauf. Ohne Volk: null.
-export async function stockkarteLaden(volkId: string, jahr: number | null): Promise<StockkarteVolk | null> {
-  const volk = await volkLaden(volkId);
-  if (!volk) return null;
+/// Saison, ohne Angabe kommt der ganze Verlauf; `ab` lässt alles davor weg.
+/// Ohne Volk: null.
+export async function stockkarteLaden(volkId: string, jahr: number | null, ab: Date | null = null): Promise<StockkarteVolk | null> {
+  const geladen = await volkLaden(volkId);
+  if (!geladen) return null;
+  const volk = ab ? abDatum(geladen, ab) : geladen;
 
   const zeilen: StockkarteZeile[] = [
     ...volk.eintraege.map(durchsichtZeile),

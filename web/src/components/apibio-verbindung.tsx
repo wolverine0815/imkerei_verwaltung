@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Input, Label } from "@/components/ui";
 import type { ApibioMeldung } from "@/lib/apibio-actions";
 import type { SendeBericht } from "@/lib/apibio/senden";
+import type { StockkartenBericht } from "@/lib/apibio/stockkarten";
 
 export type ApibioGespeichert = {
   adresse: string;
@@ -182,6 +183,69 @@ export function ApibioSendenKnopf({ senden, nichtsZuTun }: { senden: () => Promi
           )}
           {bericht.ergebnisse.some((zeile) => zeile.ergebnis === "proposed") && (
             <p className="text-muted">Ernten und Abfüllungen bestätigst du danach in der APIBIO Verwaltung.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const STOCKKARTE_ERGEBNIS: Record<string, string> = {
+  created: "angekommen",
+  replaced: "ersetzt die ältere Fassung",
+  unchanged: "war schon so da",
+  rejected: "abgelehnt",
+};
+
+/// Knopf "An die Kontrolle schicken" und danach das Ergebnis je Volk.
+export function StockkartenSendenKnopf({ senden, anzahl }: { senden: () => Promise<StockkartenBericht>; anzahl: number }) {
+  const [bericht, setBericht] = useState<StockkartenBericht | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <Button
+          type="button"
+          disabled={laeuft || anzahl === 0}
+          onClick={async () => {
+            setLaeuft(true);
+            setBericht(null);
+            try {
+              setBericht(await senden());
+            } catch {
+              setBericht({ ergebnisse: [], fehler: "Keine Verbindung zum Server. Bitte noch einmal versuchen." });
+            } finally {
+              setLaeuft(false);
+            }
+          }}
+        >
+          {laeuft
+            ? "Wird geschickt …"
+            : anzahl === 0
+              ? "Alle Stockkarten sind geschickt"
+              : anzahl === 1
+                ? "1 Stockkarte an die Kontrolle schicken"
+                : `${anzahl} Stockkarten an die Kontrolle schicken`}
+        </Button>
+      </div>
+      {bericht && (
+        <div className="flex flex-col gap-2 text-sm" role="status">
+          {bericht.fehler && <p className="text-gefahr">{bericht.fehler}</p>}
+          {bericht.ergebnisse.length > 0 && (
+            <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
+              {bericht.ergebnisse.map((zeile) => (
+                <li key={zeile.volkId} className="flex flex-col gap-0.5 px-3 py-2">
+                  <span>
+                    Stockkarte {zeile.name}:{" "}
+                    <span className={zeile.ergebnis === "rejected" ? "text-gefahr" : "text-ok"}>
+                      {STOCKKARTE_ERGEBNIS[zeile.ergebnis] ?? zeile.ergebnis}
+                    </span>
+                  </span>
+                  {zeile.fehler && <span className="text-xs text-muted">{zeile.fehler}</span>}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       )}
