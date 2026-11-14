@@ -29,6 +29,34 @@ Voraussetzung: Node.js und eine erreichbare PostgreSQL-Datenbank.
 
    Die Anwendung läuft dann unter <http://localhost:3000>.
 
+## Lokal starten ohne eigene Datenbank
+
+Schneller geht es mit dem Startskript: Es bringt eine eigene PostgreSQL mit
+(npm-Paket `embedded-postgres`, nur zum Entwickeln), wendet die Migrationen an
+und legt beim ersten Start Testdaten an. Außer Node muss nichts installiert sein.
+
+```bash
+node scripts/start-local.mjs dev      # http://localhost:3002, Anmeldung imker / lokal
+node scripts/start-local.mjs prod     # bauen und starten wie auf dem Server
+node scripts/start-local.mjs demo     # Demo-Modus mit eigener Datenbank, http://localhost:3003
+node scripts/start-local.mjs reset    # Testdaten neu anlegen, dann wie dev
+node scripts/start-local.mjs stop     # Datenbank beenden, z.B. vor npm ci
+```
+
+Die Daten liegen in `.local-db/` (nicht im Git) und bleiben über Neustarts
+erhalten. Die Datenbank läuft auf Port 5434.
+
+## Tests
+
+```bash
+npm test          # Unit-Tests ohne Datenbank (tests/*.test.mjs)
+npm run smoke     # ruft jede Seite der laufenden lokalen App auf
+```
+
+Die Unit-Tests laden TypeScript der App über `tests/load.mjs` (jiti, mit `@/`
+wie in der App). Den Smoke-Test vor jedem Update auf den Server laufen lassen,
+mit gestarteter lokaler App.
+
 ## Nach einer Änderung am Datenmodell
 
 Änderungen an `prisma/schema.prisma` werden per Migration in die Datenbank
