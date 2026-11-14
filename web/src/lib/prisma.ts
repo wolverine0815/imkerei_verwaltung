@@ -108,7 +108,7 @@ const SCHREIB_METHODEN = new Set([
 ]);
 
 // Einstellungen und Zugänge: auch Helfer mit Schreibrecht nicht.
-const NUR_ADMIN_MODELLE = new Set(["betrieb", "bereichswahl", "mailEinstellung", "waagenEinstellung", "nutzer", "testzugang", "hauptzugang"]);
+const NUR_ADMIN_MODELLE = new Set(["betrieb", "bereichswahl", "mailEinstellung", "waagenEinstellung", "nutzer", "testzugang", "hauptzugang", "apibioEinstellung", "apibioUebertragung"]);
 
 // PDF-Nachweise, Lagerlisten und Stockkarten erstellen ist Lesen, auch wenn
 // dabei eine Datei gespeichert wird - etwa für eine Kontrolle mit "Nur lesen".

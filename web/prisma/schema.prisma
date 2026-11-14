@@ -156,6 +156,16 @@ model DokumentVolk {
   @@index([volkId])
 }
 
+/// Bio-Status eines Volks. Die Umstellung läuft je Volk (Wachstausch,
+/// Zukauf), nicht je Ernte. Leer = unbekannt. Daraus wird die Kategorie einer
+/// Ernte vorbelegt (lib/apibio/zuordnung.ts, kategorieAusVoelkern).
+enum VolkBioStatus {
+  BIO
+  /// In Umstellung: Ware daraus gilt noch nicht als Bio.
+  UMSTELLUNG
+  KONVENTIONELL
+}
+
 /// Status eines Bienenvolkes.
 enum VolkStatus {
   AKTIV
@@ -200,6 +210,8 @@ model Volk {
   koenigin   Koenigin? @relation("VolkKoenigin", fields: [koeniginId], references: [id], onDelete: SetNull)
 
   status  VolkStatus @default(AKTIV)
+  /// Bio, in Umstellung oder konventionell, leer = unbekannt.
+  bioStatus VolkBioStatus?
   notizen String?
 
   /// Ein einzelnes Foto der Beute selbst (nicht des Wabenbilds - das läuft
@@ -1482,6 +1494,11 @@ model ErzeugnisBuchung {
   erloes  Float?
   kaeufer String?
 
+  /// Bio oder konventionell, leer = unbekannt. Eine feste Kopie zum Zeitpunkt
+  /// der Buchung: Ändert sich später der Bio-Status des Volks, bleibt die alte
+  /// Ernte, was sie war. Abfüllen übernimmt die Kategorie der Quelle.
+  kategorie ErzeugnisKategorie?
+
   /// Optional: wo diese Menge lagert.
   lagerortId String?
   lagerort   Lagerort? @relation(fields: [lagerortId], references: [id], onDelete: SetNull)
@@ -1643,6 +1660,68 @@ model MailEinstellung {
 model MailEmpfaenger {
   adresse   String   @id
   zuletztAm DateTime @default(now())
+}
+
+/// Bio oder konventionell, für Lagerbuchungen.
+enum ErzeugnisKategorie {
+  BIO
+  KONVENTIONELL
+}
+
+/// Verbindung zur APIBIO Verwaltung (Verein APIBIO): Adresse und Schlüssel,
+/// mit dem die Imkereiverwaltung Bienenstände, Lager, Ernten und Abfüllungen
+/// dorthin schickt (siehe web/src/lib/apibio/). Nur der Hauptzugang.
+model ApibioEinstellung {
+  id                       String    @id @default("standard")
+  /// z.B. "https://apibio.example.de", ohne "/api/v1".
+  adresse                  String
+  /// Schlüssel aus APIBIO, verschlüsselt wie das Mail-Passwort
+  /// (web/src/lib/geheim.ts). Nie zurück in den Browser.
+  schluesselVerschluesselt String
+  /// Die letzten vier Zeichen, nur zur Anzeige ("endet auf …").
+  schluesselEnde           String
+  /// Einmal am Tag und kurz nach einer Ernte oder Abfüllung selbst senden.
+  automatisch              Boolean   @default(false)
+
+  /// Ergebnis der letzten Verbindungsprüfung (GET /api/v1/status).
+  geprueftAm               DateTime?
+  kontoName                String?
+  /// ORGANIC, CONVERSION oder CONVENTIONAL, so wie APIBIO es meldet.
+  bioStatus                String?
+  bioSeit                  String?
+  offeneVorschlaege        Int?
+
+  /// Letzter Sendelauf und sein Fehler (leer = ging durch).
+  letzterLauf              DateTime?
+  letzterFehler            String?
+  /// Gesetzt bei 401/403: nicht mehr automatisch senden, bis Adresse oder
+  /// Schlüssel neu gespeichert sind.
+  gesperrt                 Boolean   @default(false)
+  /// Nach 5xx, 429 oder ohne Netz: frühestens dann wieder automatisch.
+  naechsterVersuch         DateTime?
+  fehlversuche             Int       @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+/// Was an APIBIO gesendet wurde, je Datensatz: daran erkennt die App, was
+/// neu, geändert oder gelöscht ist, und schickt nur das.
+model ApibioUebertragung {
+  id        String   @id @default(cuid())
+  /// "stand", "lager", "ernte" oder "abfuellung".
+  art       String
+  /// id des Datensatzes in der Imkereiverwaltung (sourceId bei APIBIO).
+  quelleId  String
+  /// Prüfwert des zuletzt gesendeten Inhalts.
+  pruefwert String
+  /// Letztes Ergebnis von APIBIO: created, updated, unchanged, proposed,
+  /// withdrawn, locked oder rejected.
+  ergebnis  String
+  /// Text von APIBIO bei locked und rejected.
+  fehler    String?
+  gesendetAm DateTime @default(now())
+
+  @@unique([art, quelleId])
 }
 
 /// Fundmeldung der Asiatischen Hornisse (Vespa velutina) aus der

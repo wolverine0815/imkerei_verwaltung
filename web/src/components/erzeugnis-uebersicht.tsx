@@ -1,5 +1,6 @@
 "use client";
 
+import { KATEGORIE_LABEL } from "@/lib/bio-status";
 import Link from "next/link";
 import { heuteAlsInputWert } from "@/lib/datum";
 import { useEffect, useRef, useState } from "react";
@@ -1016,6 +1017,29 @@ function UmlagernDialog({
 // Lagerort beim Einlagern gut sichtbar als Chips (wie Sorte und Grund),
 // vorbelegt mit dem Ort des letzten Zugangs. Bei sehr vielen Orten die
 // gewohnte Auswahlliste.
+// Bio oder konventionell beim Einlagern. Eine feste Angabe je Buchung: sie
+// bleibt, auch wenn sich der Bio-Status der Völker später ändert, und geht bei
+// eingerichteter Verbindung mit der Ernte an APIBIO.
+function KategorieWahl() {
+  const [wahl, setWahl] = useState("");
+  return (
+    <div>
+      <FeldTitel>Bio oder konventionell</FeldTitel>
+      <div className="flex flex-wrap gap-2">
+        {Object.entries(KATEGORIE_LABEL).map(([wert, text]) => (
+          <WahlChip key={wert} gruppe="einlagern-kategorie" aktiv={wahl === wert} onWahl={() => setWahl(wert)}>
+            {text}
+          </WahlChip>
+        ))}
+        <WahlChip gruppe="einlagern-kategorie" aktiv={wahl === ""} onWahl={() => setWahl("")}>
+          Keine Angabe
+        </WahlChip>
+      </div>
+      <input type="hidden" name="kategorie" value={wahl} />
+    </div>
+  );
+}
+
 function LagerortWahl({ lagerorte, vorgabe }: { lagerorte: LagerortAnzeige[]; vorgabe: string }) {
   const [wahl, setWahl] = useState(vorgabe);
   if (lagerorte.length > 8) {
@@ -1359,6 +1383,8 @@ function EinlagernDialog({
 
       <GrundWahl idPrefix="einlagern" gruende={GRUENDE_EIN} vorschlaege={GRUENDE_EIN_SELTEN} wahl={grund} setWahl={setGrund} />
 
+      <KategorieWahl />
+
       <details className="group border-t border-border pt-3">
         <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm text-muted [&::-webkit-details-marker]:hidden">
           <span>
@@ -1503,6 +1529,7 @@ function LetzteBuchungen({ erzeugnistyp, loeschen }: { erzeugnistyp: ErzeugnisBe
             <span className="min-w-24 flex-1 text-xs text-muted">
               {[
                 buchung.grund,
+                buchung.kategorie ? KATEGORIE_LABEL[buchung.kategorie] : null,
                 sorteMitZustand(buchung.sorteName, buchung.zustand),
                 buchung.eimerNummer !== null
                   ? `${buchung.gebindeName ?? "Eimer"} ${eimerBezeichnung({ nummer: buchung.eimerNummer, kennung: buchung.eimerKennung })}`
