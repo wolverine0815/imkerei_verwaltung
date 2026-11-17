@@ -57,6 +57,10 @@ Die Unit-Tests laden TypeScript der App über `tests/load.mjs` (jiti, mit `@/`
 wie in der App). Den Smoke-Test vor jedem Update auf den Server laufen lassen,
 mit gestarteter lokaler App.
 
+Der Test des BeeInTouch-Imports liest zusätzlich eine echte Stockkarte, wenn
+eine als `tests/daten/Stockkarte.pdf` liegt (nicht im Git) oder in der
+Umgebungsvariable `BIT_STOCKKARTE` steht; sonst wird er übersprungen.
+
 ## Nach einer Änderung am Datenmodell
 
 Änderungen an `prisma/schema.prisma` werden per Migration in die Datenbank

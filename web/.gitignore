@@ -50,3 +50,6 @@ next-env.d.ts
 # lokale Datenbank und Geheimnis von scripts/start-local.mjs
 /.local-db
 /.next-demo/
+
+# Testdateien, die nicht ins Repository gehören (z. B. eine echte BeeInTouch-Stockkarte)
+/tests/daten/
