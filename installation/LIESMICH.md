@@ -206,13 +206,15 @@ npm ci
 npx prisma generate
 npx tsc --noEmit
 npx next build
-tar -czf next.tar.gz .next
+tar --exclude=.next/cache --exclude=.next/dev --exclude=.next/node_modules -czf next.tar.gz .next
 scp next.tar.gz BENUTZER@HOST.uberspace.de:imkerei_verwaltung_app/
 ```
 
-Bau immer aus genau dem Stand, den du hochgeladen hast. Pack nicht mit
-`tar -h`: Dann kämen Programmdateien für dein Betriebssystem mit (etwa die
-Bildbibliothek `sharp`), die auf dem Server nicht laufen.
+Bau immer aus genau dem Stand, den du hochgeladen hast. Die drei
+`--exclude` lassen weg, was der Server nicht braucht oder selbst anlegt, das
+Paket wird dadurch viel kleiner. Pack nicht mit `tar -h`: Dann kämen
+Programmdateien für dein Betriebssystem mit (etwa die Bildbibliothek `sharp`),
+die auf dem Server nicht laufen.
 
 **5. Einrichtung starten.** Auf dem Uberspace:
 
