@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Eigener Build-Ordner für die lokale Demo (scripts/start-local.mjs demo),
+  // damit sie neben dem normalen Entwicklungsserver laufen kann.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {
     serverActions: {
       // Ohne das bricht schon ein einzelnes normales Handyfoto ab: Next.js

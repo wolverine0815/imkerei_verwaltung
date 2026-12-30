@@ -45,3 +45,8 @@ next-env.d.ts
 
 # hochgeladene Fotos (nur lokal / auf dem Server, nicht in Git)
 /uploads
+/uploads-demo
+
+# lokale Datenbank und Geheimnis von scripts/start-local.mjs
+/.local-db
+/.next-demo/
