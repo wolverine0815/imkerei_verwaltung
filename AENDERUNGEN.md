@@ -22,6 +22,7 @@ Neue Abschnitte kommen oben hin.
 - Bio-Status je Volk (Bio, in Umstellung, konventionell) unter Bearbeiten, sichtbar in der Völkerliste. Lagerbuchungen merken sich, ob die Ware Bio oder konventionell ist: beim Einlagern wählbar, bei der Ernte an der Stockkarte aus dem Volk vorbelegt, beim Abfüllen von der Quelle übernommen.
 - Neu unter Einstellungen: **APIBIO**. Mitglieder des Vereins APIBIO schicken Bienenstände, Lager, Ernten und Abfüllungen an die APIBIO Verwaltung, von Hand oder automatisch. Ernten und Abfüllungen kommen dort als Vorschlag an. Völker, Behandlungen, Preise, Käufer, Notizen und Fotos bleiben in der App.
 - Stockkarten an die APIBIO-Kontrolle: Läuft bei APIBIO die Kontrolle, schickt die App auf Knopfdruck je Volk die Stockkarte als PDF dorthin, ab dem Tag, den APIBIO nennt. Nie automatisch, die Seite weist darauf hin, dass Stockkarten Völker und Behandlungen zeigen.
+- Bienenstand: Ohne Velutina-Status nutzt die Karte am PC die ganze Breite und ist höher. Bisher blieb links ein leeres Feld.
 
 ## 1.3.0 (Sicherheitsupdate)
 
