@@ -24,6 +24,7 @@ Neue Abschnitte kommen oben hin.
 - Stockkarten an die APIBIO-Kontrolle: Läuft bei APIBIO die Kontrolle, schickt die App auf Knopfdruck je Volk die Stockkarte als PDF dorthin, ab dem Tag, den APIBIO nennt. Nie automatisch, die Seite weist darauf hin, dass Stockkarten Völker und Behandlungen zeigen.
 - Bienenstand: Ohne Velutina-Status nutzt die Karte am PC die ganze Breite und ist höher. Bisher blieb links ein leeres Feld.
 - Etiketten im Lager: Ist beim Einlagern Bio oder konventionell angegeben, steht das jetzt von selbst auf dem Etikett. Ist die Angabe unvollständig, bleibt die Zeile weg.
+- Bienenstand: Unter der kleinen Karte steht jetzt ein Link zur Karte mit allen Ständen. Bisher sah der Hinweis nur so aus.
 
 ## 1.3.0 (Sicherheitsupdate)
 
