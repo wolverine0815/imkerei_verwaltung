@@ -41,7 +41,7 @@ const am = (monat, tag) => new Date(jahr, monat - 1, tag, 10, 0);
 
 await db.query("BEGIN");
 try {
-  for (const tabelle of ["ApibioUebertragung", "ErzeugnisBuchung", "Gebinde", "Sorte", "Erzeugnistyp", "Volk", "Lagerort", "Bienenstand"]) {
+  for (const tabelle of ["ApibioUebertragung", "ErzeugnisBuchung", "StockkartenEintrag", "Gebinde", "Sorte", "Erzeugnistyp", "Volk", "Lagerort", "Bienenstand"]) {
     const spalte = tabelle === "ApibioUebertragung" ? "quelleId" : "id";
     await db.query(`DELETE FROM "${tabelle}" WHERE "${spalte}" LIKE 'lokal-%'`);
   }
@@ -61,6 +61,13 @@ try {
   await einfuegen("Volk", { id: "lokal-volk-1", bienenstandId: "lokal-stand-1", name: "Volk 1", rasse: "Carnica", bioStatus: "BIO" });
   await einfuegen("Volk", { id: "lokal-volk-2", bienenstandId: "lokal-stand-1", name: "Volk 2", rasse: "Carnica", bioStatus: "BIO" });
   await einfuegen("Volk", { id: "lokal-volk-3", bienenstandId: "lokal-stand-2", name: "Ableger 1", bioStatus: "UMSTELLUNG" });
+
+  // Durchsichten, damit es Stockkarten gibt (z.B. für die Kontrolle bei APIBIO).
+  const durchsicht = (id, volkId, datum, daten) => einfuegen("StockkartenEintrag", { id, volkId, datum, ...daten });
+  await durchsicht("lokal-eintrag-1", "lokal-volk-1", am(4, 12), { koeniginGesehen: true, stifteGesehen: true, volksstaerkeEinschaetzung: 2, sanftmut: 1, notizen: "Gut ausgewintert." });
+  await durchsicht("lokal-eintrag-2", "lokal-volk-1", am(5, 18), { stifteGesehen: true, larvenGesehen: true, volksstaerkeEinschaetzung: 1, schwarmtrieb: 3 });
+  await durchsicht("lokal-eintrag-3", "lokal-volk-2", am(5, 18), { stifteGesehen: true, volksstaerkeEinschaetzung: 3 });
+  await durchsicht("lokal-eintrag-4", "lokal-volk-3", am(7, 2), { notizen: "Ableger gebildet." });
 
   // Erzeugnisse: "Honig" und "Wachs" kennt APIBIO, "Met" nicht. Die App legt
   // Honig, Wachs und andere beim ersten Öffnen des Lagers selbst an, dann

@@ -15,6 +15,7 @@
 // APIBIO-Demo alles mit sourceId "lokal-…" des Demo-Mitglieds. Nur lokal.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -52,14 +53,19 @@ if (!mitglied) {
 }
 await apibio.query(`DELETE FROM "ReportProposal" WHERE "userId" = $1 AND "sourceId" LIKE 'lokal-%'`, [mitglied]);
 await apibio.query(`DELETE FROM "Site" WHERE "userId" = $1 AND "sourceId" LIKE 'lokal-%'`, [mitglied]);
+// Stockkarten dieses Tests samt Dateien (wie npm run api-test in der APIBIO Verwaltung).
+const alteKarten = await apibio.query(`DELETE FROM "InspectionDocument" WHERE "submissionId" LIKE 'stockcard:lokal-%' RETURNING "fileName"`);
+const APIBIO_UPLOADS = path.join(path.dirname(SCHLUESSEL_DATEI), "..", "uploads-demo", "inspection-documents");
+for (const { fileName } of alteKarten.rows) await rm(path.join(APIBIO_UPLOADS, fileName), { force: true });
 
 // Den echten Code der App laden (wie tests/load.mjs).
 const { createJiti } = await import("jiti");
-const jiti = createJiti(import.meta.url, { fsCache: false, alias: { "@": path.join(WEB, "src") } });
+const jiti = createJiti(import.meta.url, { fsCache: false, jsx: { runtime: "automatic" }, alias: { "@": path.join(WEB, "src") } });
 const laden = (datei) => jiti.import(path.join(WEB, datei));
 const { verschluesseln } = await laden("src/lib/geheim.ts");
 const { mitSchema, basisPrisma } = await laden("src/lib/prisma.ts");
 const { apibioSenden, apibioStatusAbrufen } = await laden("src/lib/apibio/senden.ts");
+const { stockkartenSenden } = await laden("src/lib/apibio/stockkarten.ts");
 const imSchema = (ablauf) => mitSchema("public", ablauf);
 
 let fehler = 0;
@@ -122,7 +128,23 @@ pruefe("Geänderte Ernte: offener Vorschlag geändert", ergebnisVon(dritter, "lo
 pruefe("Gelöschte Ernte zurückgezogen", ergebnisVon(dritter, "lokal-ernte-3") === "withdrawn", ergebnisVon(dritter, "lokal-ernte-3"));
 pruefe("Sonst nichts gesendet", dritter.ergebnisse.length === 2, `${dritter.ergebnisse.length} Zeilen`);
 
-// 5. Falscher Schlüssel
+// 5. Stockkarten an die Kontrolle
+const kontrolle = "status" in status ? status.status.inspection : null;
+pruefe("Status: laufende Kontrolle nimmt Unterlagen an", kontrolle?.acceptsDocuments === true, JSON.stringify(kontrolle));
+const karten = await imSchema(stockkartenSenden);
+const karteVon = (bericht, volkId) => bericht.ergebnisse.find((zeile) => zeile.volkId === volkId)?.ergebnis;
+pruefe("Stockkarten ohne Fehler geschickt", !karten.fehler, karten.fehler ?? "");
+pruefe("Stockkarte Volk 1 angekommen", karteVon(karten, "lokal-volk-1") === "created", karteVon(karten, "lokal-volk-1"));
+pruefe("Stockkarte Volk 2 und Ableger angekommen", karteVon(karten, "lokal-volk-2") === "created" && karteVon(karten, "lokal-volk-3") === "created");
+const gespeichert = await apibio.query(`SELECT "contentType", note FROM "InspectionDocument" WHERE "submissionId" LIKE 'stockcard:lokal-%' ORDER BY note`);
+pruefe("Bei APIBIO als PDF mit Notiz", gespeichert.rowCount === 3 && gespeichert.rows.every((zeile) => zeile.contentType === "application/pdf" && / · .*seit /.test(zeile.note ?? "")), JSON.stringify(gespeichert.rows));
+const nochmal = await imSchema(stockkartenSenden);
+pruefe("Zweites Schicken ohne Änderung schickt nichts", !nochmal.fehler && nochmal.ergebnisse.length === 0, `${nochmal.ergebnisse.length} Stockkarten`);
+await basisPrisma.stockkartenEintrag.update({ where: { id: "lokal-eintrag-3" }, data: { notizen: "Nachgetragen." } });
+const geaendert = await imSchema(stockkartenSenden);
+pruefe("Geänderte Stockkarte ersetzt die ungeprüfte", karteVon(geaendert, "lokal-volk-2") === "replaced" && geaendert.ergebnisse.length === 1, JSON.stringify(geaendert.ergebnisse));
+
+// 6. Falscher Schlüssel
 await verbindungSetzen(`apibio_${"x".repeat(43)}`);
 await basisPrisma.erzeugnisBuchung.update({ where: { id: "lokal-ernte-1" }, data: { menge: 19.6 } });
 const falsch = await imSchema(apibioSenden);

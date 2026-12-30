@@ -8,6 +8,7 @@ import { aktuellesKonto } from "@/lib/konto";
 import { mitSchema, prisma } from "@/lib/prisma";
 import { adressePruefen, schluesselPruefen } from "@/lib/apibio/abruf";
 import { apibioSenden, apibioStatusAbrufen, type SendeBericht } from "@/lib/apibio/senden";
+import { stockkartenSenden, type StockkartenBericht } from "@/lib/apibio/stockkarten";
 
 // Einstellungen → APIBIO: Verbindung zur APIBIO Verwaltung speichern, prüfen,
 // entfernen und von Hand senden. Nur der Hauptzugang, nicht Testzugänge und
@@ -88,6 +89,16 @@ export async function apibioJetztSenden(): Promise<SendeBericht> {
     if (!ergebnis.fehler) await apibioStatusAbrufen();
     return ergebnis;
   });
+  revalidatePath(SEITE);
+  return bericht;
+}
+
+/// "An die Kontrolle schicken": Stockkarten der Völker an die laufende
+/// Kontrolle bei APIBIO. Nur auf diesen Knopfdruck, nie automatisch.
+export async function apibioStockkartenSenden(): Promise<StockkartenBericht> {
+  const verboten = await nurHauptzugang();
+  if (verboten) return { ergebnisse: [], fehler: verboten };
+  const bericht = await mitSchema(BASIS_SCHEMA, stockkartenSenden);
   revalidatePath(SEITE);
   return bericht;
 }

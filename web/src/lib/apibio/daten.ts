@@ -128,7 +128,8 @@ export async function apibioLageLaden(): Promise<ApibioLage> {
   }
 
   const hinweise = gemerkt
-    .filter((eintrag) => eintrag.ergebnis === "locked" || eintrag.ergebnis === "rejected")
+    // Stockkarten haben ihren eigenen Abschnitt (lib/apibio/stockkarten.ts).
+    .filter((eintrag) => eintrag.art in GELOESCHT && (eintrag.ergebnis === "locked" || eintrag.ergebnis === "rejected"))
     .map((eintrag) => ({
       art: eintrag.art as ApibioArt,
       quelleId: eintrag.quelleId,

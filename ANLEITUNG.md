@@ -694,7 +694,9 @@ Für Mitglieder des Vereins APIBIO: Bienenstände, Lager, Ernten und Abfüllunge
 
 Mit *Automatisch senden* schickt die App einmal am Tag und kurz nach jeder Ernte oder Abfüllung, was neu ist. Gesendet wird nur, was sich geändert hat; eine gelöschte Ernte zieht den offenen Vorschlag zurück. Hast du eine Ernte in APIBIO schon bestätigt, geht eine Änderung nur noch dort. Die App zeigt das unter *Hinweise von APIBIO*.
 
-**Was gesendet wird:** Name, Adresse und Koordinaten der Bienenstände (ob Wanderstand, ob archiviert), Namen der Lagerorte, Ernten (Tag, Erzeugnis, Menge, Sorte, Bio oder konventionell) und Abfüllungen (Tag, Erzeugnis, Anzahl und Größe der Gläser, Sorte, Schwund, „gerührt“). **Nicht gesendet** werden Völker, Königinnen, Behandlungen, Preise, Käufer, Notizen und Fotos. Der Schlüssel liegt verschlüsselt auf deinem Server und wird nie wieder angezeigt.
+**Stockkarten an die Kontrolle:** Läuft bei APIBIO die Kontrolle und nimmt sie Unterlagen an, erscheint auf der Seite der Abschnitt *Stockkarten an die Kontrolle*. Er nennt, ab welchem Tag die Kontrolle die Stockkarten sehen möchte, und was der Kontrolleur noch braucht. Darunter stehen deine Völker mit Einträgen seit diesem Tag, je mit dem Stand: noch nicht geschickt, geschickt am …, geändert seit dem letzten Schicken oder abgelehnt. **[Stockkarten an die Kontrolle schicken]** erstellt je Volk ein PDF wie unter [Stockkarte als PDF](#stockkarte-pdf) und schickt die neuen und geänderten. Das passiert nur auf diesen Knopfdruck, nie automatisch, denn Stockkarten zeigen deine Völker mit Durchsichten, Fütterungen, Behandlungen und Notizen.
+
+**Was gesendet wird:** Name, Adresse und Koordinaten der Bienenstände (ob Wanderstand, ob archiviert), Namen der Lagerorte, Ernten (Tag, Erzeugnis, Menge, Sorte, Bio oder konventionell) und Abfüllungen (Tag, Erzeugnis, Anzahl und Größe der Gläser, Sorte, Schwund, „gerührt“). **Nicht gesendet** werden Völker, Königinnen, Behandlungen, Preise, Käufer, Notizen und Fotos, außer in den Stockkarten, die du selbst an die Kontrolle schickst. Der Schlüssel liegt verschlüsselt auf deinem Server und wird nie wieder angezeigt.
 
 <a id="fragen"></a>
 

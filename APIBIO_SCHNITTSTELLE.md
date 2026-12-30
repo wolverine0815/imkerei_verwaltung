@@ -8,8 +8,8 @@ Für die Umsetzung gelten die Regeln aus `CLAUDE.md` dieses Projekts (Namen, Tex
 
 Mitglieder des Vereins APIBIO, die ihre Imkerei mit der Imkereiverwaltung führen, sollen Bienenstände, Lager, Ernten und Abfüllungen nicht ein zweites Mal in die APIBIO Verwaltung tippen. Die Imkereiverwaltung schickt diese Daten an APIBIO.
 
-**Umfang Version 1:** Bienenstände, Lager, Ernten, Abfüllungen.
-**Nicht in Version 1** (Option für später): Zertifikate, Rechnungen, Lieferscheine und andere Nachweise, Völker, Verkäufe, Preise, Käufer, Behandlungen.
+**Umfang Version 1:** Bienenstände, Lager, Ernten, Abfüllungen. Dazu (ergänzt 14.11.2026, APIBIO IDEEN.md B18) Stockkarten je Volk als Unterlage für die laufende Kontrolle, nur auf ausdrücklichen Knopfdruck.
+**Nicht in Version 1** (Option für später): Zertifikate, Rechnungen, Lieferscheine und andere Nachweise, Völker und Behandlungen als Daten (als Stockkarte für die Kontrolle schon), Verkäufe, Preise, Käufer.
 
 ## Entscheidungen (Pat, 12.11.2026)
 
@@ -32,7 +32,7 @@ Mitglieder des Vereins APIBIO, die ihre Imkerei mit der Imkereiverwaltung führe
 ### Allgemein
 
 - Basis: die eingetragene Adresse plus `/api/v1/…`. Nur HTTPS, außer `localhost` und `127.0.0.1` zum Testen.
-- Kopf: `Authorization: Bearer <Schlüssel>`, `Content-Type: application/json; charset=utf-8`.
+- Kopf: `Authorization: Bearer <Schlüssel>`, `Content-Type: application/json; charset=utf-8`. Ausnahme `inspection-documents`: `multipart/form-data`, den Content-Type setzt `fetch` beim `FormData` selbst.
 - Schlüssel: beginnt mit `apibio_`, danach 43 Zeichen (32 Bytes, base64url). Nie in Logs oder Fehlermeldungen ausgeben.
 - Datum: `JJJJ-MM-TT` als Kalendertag in Europe/Berlin. Zahlen als JSON-Zahlen mit Punkt (`12.5`), Gewichte in kg, Glasgrößen in g.
 - Jede Zeile trägt `sourceId`: die feste Kennung des Datensatzes in der Imkereiverwaltung (die `id`, cuid). APIBIO gleicht darüber ab (`@@unique([userId, sourceId])` je Art). Dieselbe Zeile zweimal zu senden ist unschädlich.
@@ -62,11 +62,33 @@ Zum Prüfen der Verbindung und für Hinweise in der Imkereiverwaltung.
   "account": { "name": "Schmidt, Jonas" },
   "organic": { "status": "ORGANIC", "since": "2024-05-01" },
   "rules": { "harvestReportDays": 14, "yearReportDeadline": "2027-03-15" },
-  "proposals": { "harvests": 2, "packagings": 0 }
+  "proposals": { "harvests": 2, "packagings": 0 },
+  "inspection": { "year": 2026, "acceptsDocuments": true, "since": "2025-08-20", "documentsRequest": "Bitte noch die Stockkarte von Volk 4.", "stockCards": 3 }
 }
 ```
 
 `organic.status`: `ORGANIC`, `CONVERSION` (in Umstellung) oder `CONVENTIONAL`. `proposals`: Vorschläge, die in APIBIO noch auf Bestätigung warten.
+
+`inspection` (ergänzt 14.11.2026): `null` ohne laufende Kontrolle. Sonst `year`, `acceptsDocuments` (nur dann Stockkarten schicken), `since` (Stockkarten ab diesem Tag erzeugen), `documentsRequest` (was der Kontrolleur noch braucht, zum Anzeigen) und `stockCards` (so viele liegen schon dort).
+
+### `POST /api/v1/inspection-documents` (Stockkarten an die Kontrolle)
+
+Ausführlich in der APIBIO Verwaltung unter `/api-docs#inspection-documents` und in `/api/v1/openapi.json`. `multipart/form-data`, je Anfrage eine Datei:
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `file` | ja | PDF, JPEG oder PNG, höchstens 10 MB. Erkannt am Inhalt, Word wird abgelehnt. |
+| `sourceId` | ja | `Volk.id`, höchstens 64 Zeichen. Daran erkennt APIBIO neue Fassungen derselben Stockkarte. |
+| `note` | nein | höchstens 200 Zeichen, z. B. „Volk 4 · Hausstand, seit 20.08.2025“ |
+
+Antwort (Status 200): `{ "result": "created" | "replaced" | "unchanged" | "rejected", "error"?: "…", "documentId"?: "…" }`.
+
+- `unchanged`: dieselbe Datei liegt schon dort.
+- `replaced`: neue Fassung desselben Volks, solange der Kontrolleur die alte nicht geprüft hat; danach `created`, die neue kommt dazu.
+- `rejected`: keine laufende Kontrolle, Unterlagen schon abgeschlossen, falsche Dateiart oder mehr als 100 Unterlagen. `error` ist deutsch und zum Anzeigen gedacht.
+- Fehler der ganzen Anfrage wie oben: 401, 403, 413, 422, 429.
+
+Regeln: nur auf ausdrücklichen Knopfdruck, nie automatisch und nicht in der täglichen Sendung. Je Volk eine Datei. Auf der Seite erklären, dass Stockkarten Völker und Behandlungen zeigen. Je Volk merken, was zuletzt gesendet wurde (Prüfwert, Ergebnis).
 
 ### `POST /api/v1/sites` (Bienenstände und Lager)
 
@@ -205,7 +227,7 @@ Ein Abfüllen erzeugt dort mehrere Buchungen: einen Abgang aus der losen Menge o
    - Abfüllen und Umfüllen (Eimer, lose Menge) übernehmen die Kategorie der Quelle. Gemischte Quellen → `KONVENTIONELL`, mit Hinweis.
    - Altdaten bleiben leer. Bisher steht die Kategorie nur frei im Kommentarfeld, daraus wird nichts geraten; APIBIO setzt dann nach dem Bio-Status des Mitglieds vor, das Mitglied prüft beim Bestätigen.
    - Auch ohne APIBIO nützlich: Lager und Verkäufe lassen sich nach Bio und konventionell trennen (Bio-Kontrolle). Das ist aber nicht Teil dieser Schnittstelle.
-7. **Datenschutz:** Nur die Felder oben gehen raus. Keine Völker, Königinnen, Behandlungen, Preise, Käufer, Notizen, Fotos. In der Anleitung der Imkereiverwaltung erklären, was gesendet wird.
+7. **Datenschutz:** Nur die Felder oben gehen raus. Keine Völker, Königinnen, Behandlungen, Preise, Käufer, Notizen, Fotos als Daten. Ausnahme (ergänzt 14.11.2026): Stockkarten für die Kontrolle. Sie zeigen Völker, Durchsichten, Fütterungen, Behandlungen und Notizen ab `inspection.since` und gehen nur auf ausdrücklichen Knopfdruck raus, mit Hinweis auf der Seite. In der Anleitung der Imkereiverwaltung erklären, was gesendet wird.
 8. **Doku** nach den Regeln dieses Projekts: Änderungsprotokoll, Anleitung, Migration.
 
 ## Testen

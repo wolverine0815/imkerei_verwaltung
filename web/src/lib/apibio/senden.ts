@@ -24,9 +24,9 @@ export type SendeBericht = {
 const PAKET = 200;
 const STUNDE_MS = 60 * 60 * 1000;
 
-type Verbindung = { adresse: string; schluessel: string };
+export type Verbindung = { adresse: string; schluessel: string };
 
-async function verbindungLaden(): Promise<Verbindung | { fehler: string }> {
+export async function verbindungLaden(): Promise<Verbindung | { fehler: string }> {
   const einstellung = await prisma.apibioEinstellung.findUnique({ where: { id: "standard" } });
   if (!einstellung) return { fehler: "Die Verbindung zu APIBIO ist nicht eingerichtet." };
   const schluessel = entschluesseln(einstellung.schluesselVerschluesselt);
@@ -55,6 +55,11 @@ export async function apibioStatusAbrufen(): Promise<{ status: ApibioStatus } | 
       bioStatus: status.organic?.status ?? null,
       bioSeit: status.organic?.since ?? null,
       offeneVorschlaege: (status.proposals?.harvests ?? 0) + (status.proposals?.packagings ?? 0),
+      kontrolleJahr: status.inspection?.year ?? null,
+      kontrolleNimmtAn: status.inspection?.acceptsDocuments === true,
+      kontrolleSeit: status.inspection?.since ?? null,
+      kontrolleBedarf: status.inspection?.documentsRequest?.trim() || null,
+      kontrolleStockkarten: status.inspection?.stockCards ?? null,
       gesperrt: false,
       letzterFehler: null,
     },
