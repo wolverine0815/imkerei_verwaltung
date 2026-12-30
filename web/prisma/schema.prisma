@@ -70,6 +70,7 @@ model Bienenstand {
 
   /// Tagesmittel vom Wetterdienst, ergänzt die GTS (siehe web/src/lib/wetter.ts).
   wettertage StandWettertag[]
+  stockkarteDateien    StockkarteDatei[]
 }
 
 /// Sortierung der Völker-Kacheln auf der Bienenstand-Seite.
@@ -279,6 +280,7 @@ model Volk {
   koeniginEreignisse       KoeniginEreignis[]
   begatteteKoeniginnen     Koenigin[]           @relation("KoeniginHerkunftsvolk")
   dokumente                DokumentVolk[]
+  stockkarteDateien        StockkarteDatei[]
   erzeugnisBuchungen       ErzeugnisBuchung[]
   /// Gesetzt, solange der Status "verkauft" ist (Preis, Käufer, Datum).
   verkauf                  Verkauf?
@@ -1155,6 +1157,39 @@ model LagerlisteDatei {
   erstelltAm DateTime @default(now())
 
   @@index([erstelltAm])
+}
+
+/// Eine exportierte Stockkarte als PDF: ein Volk oder alle Völker eines
+/// Stands, für eine Saison oder den ganzen Verlauf. Ein neuer Export mit
+/// demselben Umfang (Volk bzw. Stand und Jahr) ersetzt den alten, andere
+/// Jahre bleiben liegen. Verknüpfung zum Volk oder Stand wird beim Löschen nur
+/// geleert, damit die Karte etwa nach einem Verkauf erhalten bleibt.
+model StockkarteDatei {
+  id String @id @default(cuid())
+
+  /// Gesetzt beim Export eines einzelnen Volkes.
+  volkId        String?
+  volk          Volk?        @relation(fields: [volkId], references: [id], onDelete: SetNull)
+  /// Gesetzt beim Export aller Völker eines Stands.
+  bienenstandId String?
+  bienenstand   Bienenstand? @relation(fields: [bienenstandId], references: [id], onDelete: SetNull)
+
+  /// Saison (Kalenderjahr), leer für den ganzen Verlauf.
+  jahr        Int?
+  /// Klartext, z.B. "Volk 3 · Waldrand" - bleibt lesbar, auch wenn Volk oder
+  /// Stand später umbenannt oder gelöscht werden.
+  bezeichnung String
+
+  dateiname         String
+  originalDateiname String
+  groesse           Int
+  anzahlVoelker     Int    @default(1)
+  anzahlEintraege   Int    @default(0)
+
+  erstelltAm DateTime @default(now())
+
+  @@index([volkId])
+  @@index([bienenstandId])
 }
 
 /// Ein Beutensystem, z.B. Zander oder Deutsch Normalmaß. Klammer um die

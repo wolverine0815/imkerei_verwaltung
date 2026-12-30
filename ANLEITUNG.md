@@ -241,6 +241,14 @@ Fotos im Verlauf öffnest du mit einem Tipp groß. Dort kannst du zoomen, zwisch
 
 *Status ändern.*
 
+<a id="stockkarte-pdf"></a>
+
+### Stockkarte als PDF
+
+Über dem Verlauf steht die Karte **Stockkarte als PDF**. Wähle eine Saison oder *Gesamter Verlauf* und tippe auf **[PDF erstellen]**. Die Datei enthält oben einen Steckbrief des Volkes mit Königin, je Saison einige Kennzahlen (Durchsichten, Fütterung, Honig, Behandlungen, höchster Varroa-Wert), ein Diagramm zur Volksstärke, ein Ampel-Band der übrigen Bewertungen und eine Tabelle aller Einträge. Im Ampel-Band hat jedes Kriterium eine Zeile und jede bewertete Durchsicht ein Kästchen mit der Note, grün, gelb oder rot wie die Ampel in der App. Wie im Verlauf steht das Neueste oben: die jüngste Saison zuerst, darin der jüngste Eintrag. Spalten, in denen beim Volk nichts steht, fallen weg. Reine Fütterungen zählen nicht als Durchsicht. Die Punkte in der Spalte *K S L B W* zeigen, ob Königin, Stifte, Larven, verdeckelte Brut oder Weiselzellen gesehen wurden. Behandlungen, Verfahren und Königinnenwechsel stehen in derselben Tabelle, erkennbar am farbigen Rand.
+
+Ein neuer Export derselben Saison ersetzt den alten, Exporte anderer Saisons bleiben liegen. So hast du für abgeschlossene Jahre einen festen Stand, etwa für die Bio-Kontrolle. Alle Exporte liegen auch unter [Dokumente](#dokumente) und lassen sich von dort per E-Mail senden, zum Beispiel an den Käufer eines Volkes. Wird das Volk gelöscht, bleibt die Datei erhalten. Auf der Seite eines Stands gibt es dieselbe Karte für alle Völker des Stands in einer Datei, je Volk ab einer neuen Seite.
+
 <a id="stockkarte"></a>
 
 ## Durchsicht erfassen
@@ -470,7 +478,7 @@ Verfahren stehen in der Liste unter Behandlungen und im Verlauf der Völker. Kä
 
 ## Dokumente
 
-Bilder und PDFs mit Kategorie (Gesundheitszeugnis, Rechnung, Vertrag, Versicherung, Genehmigung, Anleitung, Sonstiges oder eigene). Beim Hochladen kannst du ein Dokument mit einem Stand, einer Königin und/oder mehreren Völkern verknüpfen. Es erscheint dann zusätzlich dort. Die Liste lässt sich durchsuchen und nach Kategorie filtern. Hier liegen auch die erzeugten Behandlungsnachweise, die Lagerlisten, die Medikamenten-Belege und der Druck der Zuchtkarten.
+Bilder und PDFs mit Kategorie (Gesundheitszeugnis, Rechnung, Vertrag, Versicherung, Genehmigung, Anleitung, Sonstiges oder eigene). Beim Hochladen kannst du ein Dokument mit einem Stand, einer Königin und/oder mehreren Völkern verknüpfen. Es erscheint dann zusätzlich dort. Die Liste lässt sich durchsuchen und nach Kategorie filtern. Hier liegen auch die erzeugten Behandlungsnachweise, die Lagerlisten, die [Stockkarten](#stockkarte-pdf), die Medikamenten-Belege und der Druck der Zuchtkarten.
 
 **Per E-Mail senden:** Hast du unter *Einstellungen → E-Mail-Versand* dein Postfach eingerichtet, bekommt jede Zeile ein Kästchen. Wähle die Dokumente aus und tippe auf **[Per E-Mail senden]**: Empfänger, Betreff und Text eintragen, auf Wunsch eine Kopie an dich. Die Dateien hängt die App selbst an.
 

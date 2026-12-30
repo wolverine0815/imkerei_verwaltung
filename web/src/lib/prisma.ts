@@ -110,9 +110,15 @@ const SCHREIB_METHODEN = new Set([
 // Einstellungen und Zugänge: auch Helfer mit Schreibrecht nicht.
 const NUR_ADMIN_MODELLE = new Set(["betrieb", "bereichswahl", "mailEinstellung", "waagenEinstellung", "nutzer", "testzugang", "hauptzugang"]);
 
-// PDF-Nachweise und Lagerlisten erstellen ist Lesen, auch wenn dabei eine
-// Datei gespeichert wird - etwa für eine Kontrolle mit "Nur lesen".
-const LESEND_ERLAUBT = new Set(["nachweisDatei", "lagerlisteDatei"]);
+// PDF-Nachweise, Lagerlisten und Stockkarten erstellen ist Lesen, auch wenn
+// dabei eine Datei gespeichert wird - etwa für eine Kontrolle mit "Nur lesen".
+// Eine neue Stockkarte ersetzt die alte desselben Umfangs (deleteMany),
+// einzeln löschen (delete) bleibt gesperrt.
+const LESEND_ERLAUBT: Record<string, string[]> = {
+  nachweisDatei: ["create"],
+  lagerlisteDatei: ["create"],
+  stockkarteDatei: ["create", "deleteMany"],
+};
 
 export const NUR_LESEN_MELDUNG = "Du hast nur Leserechte. Ändern ist für dich gesperrt.";
 
@@ -130,7 +136,7 @@ async function schreibenPruefen(methode: string, modell?: string) {
   if (!(await ausServerAktion())) return;
   const konto = await aktuellesKonto();
   if (konto?.art !== "nutzer") return;
-  if (konto.nurLesen && !(methode === "create" && modell && LESEND_ERLAUBT.has(modell))) {
+  if (konto.nurLesen && !(modell && LESEND_ERLAUBT[modell]?.includes(methode))) {
     throw new Error(NUR_LESEN_MELDUNG);
   }
   if (modell && NUR_ADMIN_MODELLE.has(modell)) {

@@ -162,6 +162,16 @@ export async function anhaengeLaden(
           });
           break;
         }
+        case "STOCKKARTE": {
+          const stockkarte = await prisma.stockkarteDatei.findUnique({ where: { id } });
+          if (!stockkarte) return { fehler: "Eine ausgewählte Stockkarte gibt es nicht mehr." };
+          anhaenge.push({
+            filename: stockkarte.originalDateiname,
+            content: await readFile(await uploadPfad(stockkarte.dateiname)),
+            contentType: "application/pdf",
+          });
+          break;
+        }
         case "MEDIKAMENTENBELEG": {
           const beleg = await prisma.medikamentBeleg.findUnique({ where: { id } });
           if (!beleg) return { fehler: "Einen ausgewählten Beleg gibt es nicht mehr." };

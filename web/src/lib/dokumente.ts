@@ -5,7 +5,7 @@ import { LAGERLISTE_TITEL } from "@/lib/lagerliste";
 
 // Vereint alle Arten von Dokumenten der App an einer Stelle: hochgeladene
 // (Gesundheitszeugnisse, Medikamenten-Belege) und selbst erzeugte
-// (Behandlungsnachweise, Zuchtkarten, Lagerlisten). Jede Art lebt weiterhin in ihrer
+// (Behandlungsnachweise, Zuchtkarten, Lagerlisten, Stockkarten). Jede Art lebt weiterhin in ihrer
 // eigenen Tabelle bzw. wird live aus den gespeicherten Daten erzeugt
 // (Zuchtkarte) - hier entsteht nur die gemeinsame Ansicht dafür. Bei den
 // Zuchtkarten stehen beide Arten drin: die selbst erstellte und die
@@ -62,7 +62,7 @@ function dokumentEintrag(dokument: {
 }
 
 export async function dokumenteListeLaden(): Promise<DokumentEintrag[]> {
-  const [dokumente, nachweise, belege, koeniginnen, lagerlisten] = await Promise.all([
+  const [dokumente, nachweise, belege, koeniginnen, lagerlisten, stockkarten] = await Promise.all([
     prisma.dokument.findMany({
       orderBy: { datum: "desc" },
       include: {
@@ -93,6 +93,7 @@ export async function dokumenteListeLaden(): Promise<DokumentEintrag[]> {
       },
     }),
     prisma.lagerlisteDatei.findMany({ orderBy: { erstelltAm: "desc" } }),
+    prisma.stockkarteDatei.findMany({ orderBy: { erstelltAm: "desc" } }),
   ]);
 
   // Hochgeladene Zuchtkarten, deren Datei im Upload-Verzeichnis fehlt: die
@@ -134,6 +135,27 @@ export async function dokumenteListeLaden(): Promise<DokumentEintrag[]> {
       dateiHref: `/lagerlisten/${lagerliste.dateiname}`,
       mimeType: "application/pdf",
       groesse: lagerliste.groesse,
+    })),
+    ...stockkarten.map((stockkarte) => ({
+      id: stockkarte.id,
+      typ: "STOCKKARTE" as const,
+      titel: `Stockkarte · ${stockkarte.bezeichnung}`,
+      kontext: [
+        stockkarte.jahr === null ? "gesamter Verlauf" : `Saison ${stockkarte.jahr}`,
+        stockkarte.anzahlVoelker > 1 && `${stockkarte.anzahlVoelker} Völker`,
+        `${stockkarte.anzahlEintraege} ${stockkarte.anzahlEintraege === 1 ? "Eintrag" : "Einträge"}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      datum: stockkarte.erstelltAm,
+      ortHref: stockkarte.volkId
+        ? `/voelker/${stockkarte.volkId}#stockkarte-pdf`
+        : stockkarte.bienenstandId
+          ? `/bienenstaende/${stockkarte.bienenstandId}#stockkarte-pdf`
+          : `/stockkarten/${stockkarte.dateiname}`,
+      dateiHref: `/stockkarten/${stockkarte.dateiname}`,
+      mimeType: "application/pdf",
+      groesse: stockkarte.groesse,
     })),
     ...belege.map((beleg) => ({
       id: beleg.id,
