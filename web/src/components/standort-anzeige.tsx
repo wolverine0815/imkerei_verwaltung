@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { leafletIconsVonCdnLaden, standPinIcon } from "@/lib/leaflet-icons";
 import { kartenebeneSetzen, type Kartentyp, type KartenebenenRefs } from "@/lib/kartenebenen";
@@ -130,7 +131,11 @@ export function StandortAnzeige({
           className={`h-48 w-full cursor-pointer overflow-hidden rounded-md border border-border sm:h-56 ${hoch ? "lg:h-96" : "lg:h-64"}`}
         />
       </div>
-      <p className="text-xs text-muted">Antippen für die Kartenübersicht mit allen Ständen →</p>
+      {/* Die Karte selbst öffnet die Übersicht auch, aber nur per Klick - der
+          Link geht zusätzlich mit Tastatur und Screenreader. */}
+      <Link href="/karte" className="self-start py-1 text-xs text-accent hover:underline">
+        Alle Stände auf der Karte →
+      </Link>
     </div>
   );
 }
