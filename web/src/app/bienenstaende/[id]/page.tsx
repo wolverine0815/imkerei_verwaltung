@@ -919,21 +919,23 @@ export default async function BienenstandDetailPage({
         {velutinaMeldung && <div className="lg:hidden">{velutinaStatus}</div>}
 
         {hatStandort && (
-          // Am PC links der Velutina-Status, rechts die (schmalere) Karte;
+          // Am PC links der Velutina-Status, rechts die (schmalere) Karte. Ohne
+          // Status nimmt die Karte die ganze Breite und wird dafür höher;
           // am Handy/iPad ganz unten (order-last), Status vor der Karte.
           <div
-            className={`order-last grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 shadow-md lg:order-none lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:rounded-none lg:border-0 lg:shadow-none ${
-              bienenstand.notizen ? "lg:pt-0" : ""
-            }`}
+            className={`order-last grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 shadow-md lg:order-none lg:rounded-none lg:border-0 lg:shadow-none ${
+              velutina ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""
+            } ${bienenstand.notizen ? "lg:pt-0" : ""}`}
           >
             {velutina && (
               <div className={velutinaMeldung ? "hidden lg:block" : ""}>{velutinaStatus}</div>
             )}
-            <div className={velutina ? "" : "lg:col-start-2"}>
+            <div>
               <StandortAnzeige
                 breitengrad={bienenstand.breitengrad!}
                 laengengrad={bienenstand.laengengrad!}
                 wanderstand={bienenstand.standtyp === "WANDER"}
+                hoch={!velutina}
               />
             </div>
           </div>

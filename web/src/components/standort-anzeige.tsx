@@ -25,10 +25,13 @@ export function StandortAnzeige({
   breitengrad,
   laengengrad,
   wanderstand,
+  hoch = false,
 }: {
   breitengrad: number;
   laengengrad: number;
   wanderstand: boolean;
+  /// Am PC höher, wenn die Karte die ganze Breite einnimmt.
+  hoch?: boolean;
 }) {
   const router = useRouter();
   const [kartentyp, setKartentyp] = useState<Kartentyp>("karte");
@@ -124,7 +127,7 @@ export function StandortAnzeige({
         </div>
         <div
           ref={mapContainerRef}
-          className="h-48 w-full cursor-pointer overflow-hidden rounded-md border border-border sm:h-56 lg:h-64"
+          className={`h-48 w-full cursor-pointer overflow-hidden rounded-md border border-border sm:h-56 ${hoch ? "lg:h-96" : "lg:h-64"}`}
         />
       </div>
       <p className="text-xs text-muted">Antippen für die Kartenübersicht mit allen Ständen →</p>
