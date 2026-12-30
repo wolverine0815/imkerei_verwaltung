@@ -146,14 +146,17 @@ if [ -f "$BASIS/next.tar.gz" ]; then
   tar -xzf "$BASIS/next.tar.gz" -C "$QUELLE/web"
   [ -d "$QUELLE/web/.next" ] || abbruch "In next.tar.gz fehlt der Ordner .next."
   # Turbopack nennt manche Pakete im Build um (z.B. pg-587764f78a6c7a9c) und
-  # legt dafür Links in .next/node_modules an. Windows-tar nimmt sie nicht
-  # mit, also hier neu anlegen.
+  # legt dafür Links in .next/node_modules an. Auf dem eigenen Rechner
+  # zeigen sie auf Ordner, die es hier nicht gibt, also neu anlegen. Hat tar
+  # statt eines Links eine Kopie des Pakets eingepackt (so das tar von
+  # Windows), muss sie vorher weg, sonst landet der Link in der Kopie.
   hinweis "Lege die Paket-Links in .next/node_modules an ..."
   { grep -rhoE "[\"'](@[a-z0-9._-]+/)?[a-z0-9._-]+-[0-9a-f]{16}" .next/server --include=*.js || true; } \
     | tr -d "\"'" | sort -u | while read -r n; do
       base="${n%-????????????????}"
       if [ -d "node_modules/$base" ]; then
         mkdir -p ".next/node_modules/$(dirname "$n")"
+        rm -rf ".next/node_modules/$n"
         ln -sfn "$PWD/node_modules/$base" ".next/node_modules/$n"
       fi
     done
