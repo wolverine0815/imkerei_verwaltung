@@ -195,6 +195,8 @@ Ab dann führt die App den **Wabenbestand**: Was du in einer Durchsicht gibst od
 
 **Königin aus dem Bestand:** Hast du freie Königinnen (Reserve, in keinem Volk), steht bei der Königin ein Umschalter *Neu erfassen | Vorhandene*. Bei *Vorhandene* wählst du sie aus der Liste. Ein kleiner Steckbrief zeigt Farbe, Zeichen, Rasse und Herkunft. Die Rasse übernimmt die App, solange du keine eigene einträgst. Im Lebenslauf der Königin steht danach „In ein Volk zugesetzt“. Königinnen, die schon in einem Volk sitzen, wählst du hier nicht. Dafür gibt es *Umweiseln* (siehe unten).
 
+**Bio-Status:** Unter **[Bearbeiten]** stellst du je Volk ein, ob es *Bio*, *In Umstellung* oder *Konventionell* ist. Leer heißt unbekannt. Die Völkerliste des Stands zeigt den Status neben der Rasse. Erntest du an der Stockkarte, belegt die App daraus vor, ob der Honig Bio oder konventionell ist: Bio nur, wenn das Volk Bio ist, Ware aus der Umstellung gilt als konventionell.
+
 ### Die Seite eines Volkes (Stockkarte)
 
 Ein Tipp auf die Kachel öffnet das Volk. Der Kopf ist auf allen Geräten gleich aufgebaut:
@@ -501,8 +503,9 @@ Je Erzeugnis gibt es einen Chip: Honig, Wachs, Propolis, Pollen und eigene. Daru
 **Sortieren:** Ab zwei Posten wählst du neben dem Einlagern-Knopf *Sortieren nach Sorte | Gebinde*. Je Gruppe steht eine Zwischenzeile mit der Summe. Nach Gebinde kommen Eimer, Gläser, Sonstige und zuletzt die lose Menge. Jedes Gerät merkt sich deine Wahl.
 
 1. **Einlagern: [+ Honig einlagern]** tippen. Oben *Eimer*, *Gläser* oder *Gewicht* antippen, darunter die Größe. Fehlt eine Größe, legst du sie mit „+ Größe“ an, z. B. „400 g“. Dann Anzahl, Sorte, Lagerort und Grund (Ernte, Zukauf, Bestandskorrektur, Sonstiges) wählen. Der Lagerort ist mit dem vom letzten Mal vorbelegt. Zustand, Datum und Notiz stehen unter „Weitere Angaben“.
-2. **Auslagern:** Beim Posten auf **[Auslagern]** tippen. Anzahl und Grund wählen, fertig. Mehr als vorhanden geht nicht.
-3. **Abfüllen:** Beim Posten, aus dem du abfüllst, auf **[Auslagern]** tippen und den Grund *Abfüllen* wählen. Mit + zählst du die gefüllten Gläser. Die App bucht sie ein. Ein angebrochener Rest bleibt unter „Gewicht“ stehen.
+2. **Bio oder konventionell:** Beim Einlagern wählst du unter *Bio oder konventionell*, was die Ware ist, oder lässt es offen. Die Angabe bleibt an der Buchung, auch wenn sich der Bio-Status der Völker später ändert, und steht in der Liste der Buchungen. Beim Abfüllen übernehmen die Gläser die Angabe der Quelle; ist die Quelle gemischt, gelten sie als konventionell.
+3. **Auslagern:** Beim Posten auf **[Auslagern]** tippen. Anzahl und Grund wählen, fertig. Mehr als vorhanden geht nicht.
+4. **Abfüllen:** Beim Posten, aus dem du abfüllst, auf **[Auslagern]** tippen und den Grund *Abfüllen* wählen. Mit + zählst du die gefüllten Gläser. Die App bucht sie ein. Ein angebrochener Rest bleibt unter „Gewicht“ stehen.
 
 <img src="anleitung/bilder/lager-einlagern.webp" width="640" alt="Fenster Honig einlagern"> <img src="anleitung/bilder/lager-auslagern.webp" width="640" alt="Fenster Auslagern"> <img src="anleitung/bilder/lager-abfuellen.webp" width="640" alt="Fenster Abfüllen in Gläser">
 
@@ -660,6 +663,7 @@ Die Einstellungen sind in vier Gruppen sortiert: *Betrieb*, *Ausstattung*, *Verb
 - **Design:** wie die App aussieht. *Wiese* hell in Grün und Honiggelb mit Seitenleiste, *Wald* warm in Waldgrün und Honig mit Leiste unten am Handy, *Bergsee* kühl in Petrol mit dunklem Band oben. Die Wahl gilt nur auf dem Gerät, auf dem du sie triffst. Hell und dunkel stellst du im Menü um.
 - **Waagen:** Bereich Waagen einschalten, Wolf-Zugang, Waagen anlegen und umbenennen, **[Jetzt abrufen]**, siehe [Waagen](#waagen). Anders als die übrigen Bereiche ist er von Haus aus aus.
 - **E-Mail-Versand:** dein Postfach für den Versand von Dokumenten und Hornissen-Warnungen. **[Speichern und Testmail senden]** prüft die Angaben. Das *i* neben der Überschrift erklärt, welche Angaben Gmail, GMX, WEB.DE, T-Online, iCloud und Outlook brauchen (bei Gmail ein eigenes App-Passwort).
+- **APIBIO** (nur Inhaber, nicht in der Demo): Bist du Mitglied im Verein APIBIO, schickt die App deine Bienenstände, Lager, Ernten und Abfüllungen an die APIBIO Verwaltung, siehe unten.
 - **Beutensysteme:** Zargen für Bruträume und Honigräume, siehe [Erste Schritte](#beispiel).
 - **Belegstellen:** einmal anlegen (Ort, Rasse), dann bei Königinnen und Zuchtserien auswählbar. Weil die Drohnenvölker jedes Jahr wechseln, führt jede Belegstelle eine Liste *Drohnenvölker je Jahr*. Mit **[Jahr eintragen]** kommt ein Jahr dazu, aufgeklappt änderst oder entfernst du es. Die Liste zeigt auch, wie viele Königinnen je Jahr dort begattet wurden.
 - **Lager:** je Erzeugnis die Sorten und Gebinde (Eimer, Gläser, Sonstige), bei Honig der Schalter „Eimer einzeln wiegen“ (echtes Gewicht je Eimer, z. B. für die Bio-Kontrolle). Ganz unten in der Karte steht der Schalter *Warenwert anzeigen* (Vorgabe aus, gilt für alle Erzeugnisse). Bei „an“ klappt darunter die Preisliste auf: *Standard* für Sorten ohne eigenen Preis, dazu je Sorte aufklappbar ein Preis je Stück für jedes Glas und ein Preis je kg für Eimer und lose Menge. Eimer rechnen immer je kg. Ganz unten die Lagerorte, nur nötig, wenn du an mehreren Orten lagerst.
@@ -676,6 +680,21 @@ Die Einstellungen sind in vier Gruppen sortiert: *Betrieb*, *Ausstattung*, *Verb
 <img src="anleitung/bilder/einstellungen-lager.webp" width="640" alt="Einstellungen Lager"> <img src="anleitung/bilder/einstellungen-preise.webp" width="640" alt="Preisliste je Sorte">
 
 *Lager: Sorten, Gebinde, „Eimer einzeln wiegen“ und unten der Warenwert.* · *Preisliste: Frühtracht aufgeklappt, je Glas ein Preis je Stück.*
+
+<a id="apibio"></a>
+
+### Verbindung zur APIBIO Verwaltung
+
+Für Mitglieder des Vereins APIBIO: Bienenstände, Lager, Ernten und Abfüllungen musst du dort nicht ein zweites Mal eintippen.
+
+1. In der APIBIO Verwaltung unter *Einstellungen → Verbindung zur Imkereiverwaltung* einen Schlüssel erstellen und kopieren. Er wird dort nur einmal angezeigt.
+2. Hier unter *Einstellungen → APIBIO* die Adresse der APIBIO Verwaltung und den Schlüssel einfügen, **[Speichern und prüfen]**. Klappt die Verbindung, steht dort der Name deines APIBIO-Zugangs und dein Bio-Status beim Verein.
+3. Unter *An APIBIO senden* siehst du, was neu oder geändert ist und was nicht gesendet wird (etwa Erzeugnisse, die APIBIO nicht kennt, oder Mengen, die nicht in kg geführt werden). **[Jetzt senden]** schickt es und zeigt je Zeile das Ergebnis.
+4. Bienenstände und Lager übernimmt APIBIO direkt. Ernten und Abfüllungen kommen dort als **Vorschlag** an, du bestätigst sie in der APIBIO Verwaltung. Erst dann sind sie Meldungen an den Verein.
+
+Mit *Automatisch senden* schickt die App einmal am Tag und kurz nach jeder Ernte oder Abfüllung, was neu ist. Gesendet wird nur, was sich geändert hat; eine gelöschte Ernte zieht den offenen Vorschlag zurück. Hast du eine Ernte in APIBIO schon bestätigt, geht eine Änderung nur noch dort. Die App zeigt das unter *Hinweise von APIBIO*.
+
+**Was gesendet wird:** Name, Adresse und Koordinaten der Bienenstände (ob Wanderstand, ob archiviert), Namen der Lagerorte, Ernten (Tag, Erzeugnis, Menge, Sorte, Bio oder konventionell) und Abfüllungen (Tag, Erzeugnis, Anzahl und Größe der Gläser, Sorte, Schwund, „gerührt“). **Nicht gesendet** werden Völker, Königinnen, Behandlungen, Preise, Käufer, Notizen und Fotos. Der Schlüssel liegt verschlüsselt auf deinem Server und wird nie wieder angezeigt.
 
 <a id="fragen"></a>
 

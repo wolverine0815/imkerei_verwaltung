@@ -189,6 +189,8 @@ export type ErzeugnisBuchungAnzeige = {
   bienenstandId: string | null;
   /// Stand des Volks (Herkunft, z.B. für das Etikett).
   bienenstandName: string | null;
+  /// Bio oder konventionell, leer = keine Angabe.
+  kategorie: string | null;
   /// Nur bei Verkäufen: Erlös in € (leer = nicht erfasst) und Käufer.
   erloes: number | null;
   kaeufer: string | null;
@@ -293,6 +295,7 @@ export async function erzeugnisBestandUebersicht(): Promise<ErzeugnisBestand[]> 
           volk: { select: { name: true, bienenstandId: true, bienenstand: { select: { name: true } } } },
           erloes: true,
           kaeufer: true,
+          kategorie: true,
         },
       },
     },
@@ -320,6 +323,7 @@ export async function erzeugnisBestandUebersicht(): Promise<ErzeugnisBestand[]> 
       volkName: buchung.volk?.name ?? null,
       bienenstandId: buchung.volk?.bienenstandId ?? null,
       bienenstandName: buchung.volk?.bienenstand?.name ?? null,
+      kategorie: buchung.kategorie,
       erloes: buchung.erloes,
       kaeufer: buchung.kaeufer,
     }));

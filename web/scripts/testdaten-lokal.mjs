@@ -1,7 +1,8 @@
 // Testdaten für die lokale Datenbank (scripts/start-local.mjs legt sie beim
-// ersten Start und bei "reset" an): zwei Bienenstände, ein Lager, drei Völker,
-// Erzeugnisse, Ernten und eine Abfüllung mit Schwund. Genug, um die Seiten
-// durchzuspielen (npm run smoke).
+// ersten Start und bei "reset" an): zwei Bienenstände, ein Lager, drei Völker
+// mit Bio-Status, Erzeugnisse, Ernten und eine Abfüllung mit Schwund. Genug,
+// um die Seiten und die Schnittstelle zu APIBIO durchzuspielen, auch den
+// Fall "wird nicht gesendet" (Erzeugnis, das APIBIO nicht kennt).
 //
 //   DATABASE_URL=... node scripts/testdaten-lokal.mjs
 //
@@ -40,8 +41,9 @@ const am = (monat, tag) => new Date(jahr, monat - 1, tag, 10, 0);
 
 await db.query("BEGIN");
 try {
-  for (const tabelle of ["ErzeugnisBuchung", "Gebinde", "Sorte", "Erzeugnistyp", "Volk", "Lagerort", "Bienenstand"]) {
-    await db.query(`DELETE FROM "${tabelle}" WHERE id LIKE 'lokal-%'`);
+  for (const tabelle of ["ApibioUebertragung", "ErzeugnisBuchung", "Gebinde", "Sorte", "Erzeugnistyp", "Volk", "Lagerort", "Bienenstand"]) {
+    const spalte = tabelle === "ApibioUebertragung" ? "quelleId" : "id";
+    await db.query(`DELETE FROM "${tabelle}" WHERE "${spalte}" LIKE 'lokal-%'`);
   }
 
   await einfuegen("Bienenstand", {
@@ -56,12 +58,13 @@ try {
   await einfuegen("Bienenstand", { id: "lokal-stand-2", name: "Rapsfeld", ort: "Kirchzarten", standtyp: "WANDER" });
   await einfuegen("Lagerort", { id: "lokal-lager-1", name: "Schleuderraum" });
 
-  await einfuegen("Volk", { id: "lokal-volk-1", bienenstandId: "lokal-stand-1", name: "Volk 1", rasse: "Carnica" });
-  await einfuegen("Volk", { id: "lokal-volk-2", bienenstandId: "lokal-stand-1", name: "Volk 2", rasse: "Carnica" });
-  await einfuegen("Volk", { id: "lokal-volk-3", bienenstandId: "lokal-stand-2", name: "Ableger 1" });
+  await einfuegen("Volk", { id: "lokal-volk-1", bienenstandId: "lokal-stand-1", name: "Volk 1", rasse: "Carnica", bioStatus: "BIO" });
+  await einfuegen("Volk", { id: "lokal-volk-2", bienenstandId: "lokal-stand-1", name: "Volk 2", rasse: "Carnica", bioStatus: "BIO" });
+  await einfuegen("Volk", { id: "lokal-volk-3", bienenstandId: "lokal-stand-2", name: "Ableger 1", bioStatus: "UMSTELLUNG" });
 
-  // Erzeugnisse. Die App legt Honig, Wachs und andere beim ersten Öffnen des
-  // Lagers selbst an, dann werden die vorhandenen genommen.
+  // Erzeugnisse: "Honig" und "Wachs" kennt APIBIO, "Met" nicht. Die App legt
+  // Honig, Wachs und andere beim ersten Öffnen des Lagers selbst an, dann
+  // werden die vorhandenen genommen.
   const erzeugnisse = [
     ["lokal-honig", "Honig", "kg"],
     ["lokal-wachs", "Wachs", "kg"],
@@ -81,16 +84,16 @@ try {
 
   const buchung = (id, daten) => einfuegen("ErzeugnisBuchung", { id, lagerortId: "lokal-lager-1", ...daten });
   // Ernten
-  await buchung("lokal-ernte-1", { erzeugnistypId: honig, menge: 18.4, datum: am(5, 20), grund: "Ernte", sorteId: "lokal-raps", volkId: "lokal-volk-1" });
-  await buchung("lokal-ernte-2", { erzeugnistypId: honig, menge: 12, datum: am(6, 15), grund: "Ernte", sorteId: "lokal-frueh", volkId: "lokal-volk-3" });
+  await buchung("lokal-ernte-1", { erzeugnistypId: honig, menge: 18.4, datum: am(5, 20), grund: "Ernte", sorteId: "lokal-raps", kategorie: "BIO", volkId: "lokal-volk-1" });
+  await buchung("lokal-ernte-2", { erzeugnistypId: honig, menge: 12, datum: am(6, 15), grund: "Ernte", sorteId: "lokal-frueh", kategorie: "KONVENTIONELL", volkId: "lokal-volk-3" });
   await buchung("lokal-ernte-3", { erzeugnistypId: await typ("Wachs"), menge: 1.2, datum: am(8, 1), grund: "Ernte" });
   await buchung("lokal-ernte-4", { erzeugnistypId: await typ("Met"), menge: 5, datum: am(8, 2), grund: "Ernte" });
   // Abfüllen aus der losen Menge: Abgang, Zugang in Gläser, Schwund
-  await buchung("lokal-abf-quelle", { erzeugnistypId: honig, menge: -10.2, datum: am(6, 1), grund: "Abfüllen", sorteId: "lokal-raps" });
+  await buchung("lokal-abf-quelle", { erzeugnistypId: honig, menge: -10.2, datum: am(6, 1), grund: "Abfüllen", sorteId: "lokal-raps", kategorie: "BIO" });
   await buchung("lokal-abf-glas500", {
-    erzeugnistypId: honig, menge: 10, datum: am(6, 1), grund: "Abfüllen", sorteId: "lokal-raps", gebindeId: "lokal-glas500", anzahl: 20, zustand: "GERUEHRT",
+    erzeugnistypId: honig, menge: 10, datum: am(6, 1), grund: "Abfüllen", sorteId: "lokal-raps", gebindeId: "lokal-glas500", anzahl: 20, zustand: "GERUEHRT", kategorie: "BIO",
   });
-  await buchung("lokal-abf-schwund", { erzeugnistypId: honig, menge: -0.2, datum: am(6, 1), grund: "Schwund", sorteId: "lokal-raps" });
+  await buchung("lokal-abf-schwund", { erzeugnistypId: honig, menge: -0.2, datum: am(6, 1), grund: "Schwund", sorteId: "lokal-raps", kategorie: "BIO" });
 
   await db.query("COMMIT");
   console.log(`Testdaten angelegt (Saison ${jahr}): 2 Bienenstände, 1 Lager, 3 Völker, 4 Ernten, 1 Abfüllung.`);

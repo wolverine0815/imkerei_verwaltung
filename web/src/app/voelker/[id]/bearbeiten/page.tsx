@@ -19,6 +19,7 @@ import { KoeniginStern } from "@/components/koenigin-stern";
 import { behandlungenAmVolk, sperrtextVolk } from "@/lib/bestandsbuch-sperre";
 import { SeitenNavigation } from "@/components/seiten-navigation";
 import { WAAGEN_HERSTELLER_LABEL } from "@/lib/waagen";
+import { BIO_STATUS_LABEL } from "@/lib/bio-status";
 
 export default async function VolkBearbeitenPage({
   params,
@@ -107,6 +108,21 @@ export default async function VolkBearbeitenPage({
           <div>
             <Label htmlFor="rasse">Rasse</Label>
             <Input id="rasse" name="rasse" defaultValue={volk.rasse ?? ""} />
+          </div>
+          <div>
+            <Label htmlFor="bioStatus">Bio-Status</Label>
+            <Select id="bioStatus" name="bioStatus" defaultValue={volk.bioStatus ?? ""}>
+              <option value="">Unbekannt</option>
+              {Object.entries(BIO_STATUS_LABEL).map(([wert, text]) => (
+                <option key={wert} value={wert}>
+                  {text}
+                </option>
+              ))}
+            </Select>
+            <p className="mt-1 text-xs text-muted">
+              Daraus wird bei einer Ernte an der Stockkarte vorbelegt, ob der Honig Bio oder konventionell ist.
+              Ware aus der Umstellung gilt als konventionell.
+            </p>
           </div>
           {koeniginAn && (
             <>

@@ -2,6 +2,7 @@
 // regelmäßigen Abrufe, die laufen, solange der Server läuft:
 //   - Velutina-Meldungen bei der LUBW (web/src/lib/velutina.ts), alle paar Stunden
 //   - Update-Prüfung bei GitHub (web/src/lib/update.ts), einmal am Tag
+//   - Übertragung an die APIBIO Verwaltung (web/src/lib/apibio/), einmal am Tag
 //   - nur mit DEMO_MODUS: Plätze der Demo freigeben und neu aufbauen
 //     (web/src/lib/demo-aufbau.ts), alle 20 Sekunden
 //   - Bienenstockwaagen bei Wolf (web/src/lib/waagen-abruf.ts), stündlich, im Winter täglich
@@ -47,6 +48,12 @@ export async function register() {
   const waagenPruefen = () => waagenAbgleich().catch((fehler) => console.error("Waagen-Abruf:", fehler));
   setTimeout(waagenPruefen, 120_000);
   setInterval(waagenPruefen, STUNDE_MS);
+  // APIBIO: einmal am Tag senden, wenn eingeschaltet (lib/apibio/ausloesen.ts
+  // prüft selbst, ob es fällig ist).
+  const { apibioTaeglich } = await import("@/lib/apibio/ausloesen");
+  const apibioPruefen = () => apibioTaeglich().catch((fehler) => console.error("APIBIO-Übertragung:", fehler));
+  setTimeout(apibioPruefen, 180_000);
+  setInterval(apibioPruefen, STUNDE_MS);
 
   const { pruefungFaellig, pruefungMoeglich, updatePruefen } = await import("@/lib/update");
   if (pruefungMoeglich()) {

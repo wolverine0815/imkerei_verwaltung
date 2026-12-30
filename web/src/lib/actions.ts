@@ -83,6 +83,9 @@ import { Standtyp, VolkStatus, VoelkerSortierung } from "@/generated/prisma/enum
 import { gewichtSummeAuswerten } from "@/lib/gewicht-summe";
 import { medikamentVorlage } from "@/lib/medikament-vorlagen";
 import { TELEFON_HINWEIS, telefonGueltig } from "@/lib/telefon";
+import { kategorieAusQuellen, kategorieAusVoelkern, type Kategorie } from "@/lib/apibio/zuordnung";
+import { apibioBaldSenden } from "@/lib/apibio/ausloesen";
+import { bioStatusAusText } from "@/lib/bio-status";
 
 // --- Anmeldung -------------------------------------------------------------
 
@@ -747,6 +750,8 @@ async function volkFelderAktualisieren(
       bienenstandId: neuerBienenstandId,
       rasse,
       notizen: textOderUndefined(formData.get("notizen")),
+      // Feld fehlt (älteres Formular): Bio-Status unverändert lassen.
+      ...(formData.has("bioStatus") ? { bioStatus: bioStatusAusText(formData.get("bioStatus")?.toString()) } : {}),
       ...brutraumAusFormular(formData),
       ...waben.daten,
       ...klimadeckelAusFormular(formData),
@@ -4214,6 +4219,24 @@ function aufGramm(menge: number): number {
   return Math.round(menge * 1000) / 1000;
 }
 
+// Bio oder konventionell aus dem Formular ("" = unbekannt).
+function kategorieAusFormular(formData: FormData): Kategorie | null {
+  const wert = formData.get("kategorie")?.toString();
+  return wert === "BIO" || wert === "KONVENTIONELL" ? wert : null;
+}
+
+// Kategorie der Ware in einem Posten, aus seinen Zugängen (siehe
+// kategorieAusQuellen): fürs Abfüllen und Nachwiegen, die die Kategorie der
+// Quelle übernehmen.
+async function postenKategorie(posten: ErzeugnisPosten): Promise<Kategorie | null> {
+  const zugaenge = await prisma.erzeugnisBuchung.findMany({
+    where: { ...posten, menge: { gt: 0 } },
+    select: { kategorie: true },
+    distinct: ["kategorie"],
+  });
+  return kategorieAusQuellen(zugaenge.map((zugang) => zugang.kategorie)).kategorie;
+}
+
 // Einlagern (Zugang). Erzeugnistyp entweder bestehend (erzeugnistypId) oder
 // neu benannt (neuerTyp), Gebinde bestehend oder neu (neuesGebinde +
 // Inhalt) - beides wird dann gleich dauerhaft angelegt. Ohne Gebinde zählt
@@ -4283,6 +4306,7 @@ export async function erzeugnisEinlagern(formData: FormData): Promise<{ fehler: 
     zustand: honigZustandAusFormular(formData),
     gebindeId: gebinde?.id ?? null,
     lagerortId: await lagerortIdAufloesen(formData),
+    kategorie: kategorieAusFormular(formData),
   };
 
   // Eimer und Hobbocks werden immer einzeln geführt: je Eimer eine eigene
@@ -4318,6 +4342,7 @@ export async function erzeugnisEinlagern(formData: FormData): Promise<{ fehler: 
       }
     });
     if (preis !== null) await preisMerken(endgueltigeErzeugnistypId, daten.sorteId, gebinde, preis);
+    if (daten.grund === "Ernte") apibioBaldSenden();
     revalidatePath(LAGER_PFAD, "layout");
     revalidatePath(LAGER_EINSTELLUNGEN_PFAD);
     return;
@@ -4325,6 +4350,7 @@ export async function erzeugnisEinlagern(formData: FormData): Promise<{ fehler: 
 
   await prisma.erzeugnisBuchung.create({ data: { ...daten, menge, anzahl } });
   if (preis !== null) await preisMerken(endgueltigeErzeugnistypId, daten.sorteId, gebinde, preis);
+  if (daten.grund === "Ernte") apibioBaldSenden();
 
   revalidatePath(LAGER_PFAD, "layout");
   revalidatePath(LAGER_EINSTELLUNGEN_PFAD);
@@ -4487,6 +4513,8 @@ export async function erzeugnisAbfuellen(formData: FormData): Promise<{ fehler: 
 
   const bestand = await postenBestand(posten);
   const datum = datumAusFormular(formData);
+  // Die Gläser übernehmen die Kategorie der Quelle (gemischt → konventionell).
+  const kategorie = await postenKategorie(posten);
   const zielZustand = formData.has("zielZustand")
     ? (() => {
         const wert = formData.get("zielZustand")?.toString();
@@ -4524,7 +4552,7 @@ export async function erzeugnisAbfuellen(formData: FormData): Promise<{ fehler: 
         buchungen.push({ ...basis, eimerId: angebrochen.eimerId, anzahl: 0, menge: -angebrochen.rest, grund: "Schwund" });
       } else if (angebrochen) {
         buchungen.push({ ...basis, eimerId: angebrochen.eimerId, anzahl: -1, menge: -angebrochen.gewicht });
-        buchungen.push({ ...posten, gebindeId: null, datum, grund: "Rest aus Abfüllen", anzahl: null, menge: angebrochen.rest });
+        buchungen.push({ ...posten, gebindeId: null, datum, grund: "Rest aus Abfüllen", anzahl: null, menge: angebrochen.rest, kategorie });
       }
     }
   } else {
@@ -4542,10 +4570,12 @@ export async function erzeugnisAbfuellen(formData: FormData): Promise<{ fehler: 
       grund: "Abfüllen",
       anzahl: ziel.anzahl,
       menge: aufGramm(ziel.inhalt * ziel.anzahl),
+      kategorie,
     });
   }
 
   await prisma.erzeugnisBuchung.createManyAndReturn({ data: buchungen });
+  apibioBaldSenden();
   revalidatePath(LAGER_PFAD, "layout");
 }
 
@@ -4599,9 +4629,11 @@ export async function erzeugnisUmlagern(formData: FormData): Promise<{ fehler: s
     }
     abgaenge = [{ ...basis, anzahl: null, menge: -aufGramm(Math.min(mengeRoh, bestand.menge)) }];
   }
+  const kategorie = await postenKategorie(posten);
   const zugaenge = abgaenge.map((abgang) => ({
     ...abgang,
     lagerortId: zielLagerortId,
+    kategorie,
     anzahl: abgang.anzahl === null || abgang.anzahl === undefined ? null : -abgang.anzahl,
     menge: -abgang.menge,
   }));
@@ -4636,6 +4668,7 @@ export async function eimerNachwiegen(formData: FormData): Promise<{ fehler: str
   if (gewichte.length > ohne) return { fehler: `Ohne Einzelgewicht ${ohne === 1 ? "ist" : "sind"} nur ${ohne} auf Lager.` };
 
   const basis = { ...posten, datum: datumAusFormular(formData), grund: "Nachwiegen" };
+  const kategorie = await postenKategorie(posten);
   await prisma.$transaction(async (tx) => {
     await tx.erzeugnisBuchung.create({
       data: { ...basis, anzahl: -gewichte.length, menge: -aufGramm(gebinde.inhalt * gewichte.length) },
@@ -4663,7 +4696,7 @@ export async function eimerNachwiegen(formData: FormData): Promise<{ fehler: str
     for (const [index, gewicht] of gewichte.entries()) {
       nummer += 1;
       const eimer = await tx.eimer.create({ data: { erzeugnistypId: posten.erzeugnistypId, nummer, kennung: kennungen[index] } });
-      await tx.erzeugnisBuchung.create({ data: { ...basis, anzahl: 1, menge: gewicht, eimerId: eimer.id } });
+      await tx.erzeugnisBuchung.create({ data: { ...basis, anzahl: 1, menge: gewicht, eimerId: eimer.id, kategorie } });
     }
   });
   revalidatePath(LAGER_PFAD, "layout");
@@ -4872,6 +4905,7 @@ async function honigZugangAusPopup(
     sorteId = bestehende?.id ?? (await prisma.sorte.create({ data: { erzeugnistypId: honigtyp.id, name: honigart } })).id;
   }
 
+  const volk = await prisma.volk.findUnique({ where: { id: volkId }, select: { bioStatus: true } });
   await prisma.erzeugnisBuchung.create({
     data: {
       erzeugnistypId: honigtyp.id,
@@ -4881,8 +4915,11 @@ async function honigZugangAusPopup(
       sorteId,
       volkId,
       stockkartenEintragId: eintragId,
+      // Feste Kopie: ändert sich der Status des Volks später, bleibt die Ernte, was sie war.
+      kategorie: kategorieAusVoelkern(volk ? [volk.bioStatus] : []),
     },
   });
+  apibioBaldSenden();
 
   revalidatePath(LAGER_PFAD, "layout");
 }

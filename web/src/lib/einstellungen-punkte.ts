@@ -67,6 +67,7 @@ export const EINSTELLUNGS_GRUPPEN: EinstellungsGruppe[] = [
       // Ohne `bereiche`: hier wird das Feature erst eingeschaltet. Nicht in der
       // Demo, dort sollen keine Zugangsdaten zu Wolf landen.
       { schluessel: "waagen", href: "/einstellungen/waagen", label: "Waagen", icon: IconWaage, nurAdmin: true, nichtDemo: true },
+      { schluessel: "apibio", href: "/einstellungen/apibio", label: "APIBIO", icon: IconAktualisieren, nurAdmin: true, nichtDemo: true },
     ],
   },
   {

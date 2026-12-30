@@ -64,6 +64,7 @@ const MASSNAHMEN_TEXT: Record<Faelligkeit, string> = {
   ohne: "text-foreground",
 };
 import { StandSammelAktionen } from "@/components/stand-sammel-aktionen";
+import { BIO_STATUS_LABEL } from "@/lib/bio-status";
 import { StockkartenKarte } from "@/components/stockkarten-karte";
 import { letzteBewertungenLaden, letzteWabenzahlenLaden } from "@/lib/letzte-durchsicht";
 import { wabenbestaendeLaden } from "@/lib/wabenbestand";
@@ -86,6 +87,7 @@ type VolkMitLetztemEintrag = {
   name: string;
   rasse: string | null;
   status: string;
+  bioStatus: string | null;
   bienenstandId: string;
   createdAt: Date;
   standReihenfolge: number | null;
@@ -312,7 +314,12 @@ function VolkNeu({
       )}
     </span>
   );
-  const unterzeile = [!ohneKoenigin ? volk.koenigin?.kennung : null, volk.rasse, volk.status !== "AKTIV" ? STATUS_LABEL[volk.status] : null]
+  const unterzeile = [
+    !ohneKoenigin ? volk.koenigin?.kennung : null,
+    volk.rasse,
+    volk.bioStatus ? BIO_STATUS_LABEL[volk.bioStatus] : null,
+    volk.status !== "AKTIV" ? STATUS_LABEL[volk.status] : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   const link = <Link href={`/voelker/${volk.id}`} aria-label={`Volk ${volk.name} öffnen`} className="absolute inset-0 z-10" />;
@@ -635,7 +642,11 @@ function VolkVorschau({
                   </span>
                 )}
               </h3>
-              {volk.rasse && <p className="truncate text-xs text-muted">{volk.rasse}</p>}
+              {(volk.rasse || volk.bioStatus) && (
+                <p className="truncate text-xs text-muted">
+                  {[volk.rasse, volk.bioStatus ? BIO_STATUS_LABEL[volk.bioStatus] : null].filter(Boolean).join(" · ")}
+                </p>
+              )}
             </span>
           </span>
         </div>

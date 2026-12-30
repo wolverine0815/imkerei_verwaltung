@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { kennungKuerzel, kennungText } from "@/lib/eimer-kennung-text";
 import { istEimerGebinde } from "@/lib/eimer";
+import { kategorieAusQuellen, type Kategorie } from "@/lib/apibio/zuordnung";
 import { EIMER_ERFASST_GRUND, istUmlagernGrund } from "@/lib/umlagern";
 
 type Tx = Prisma.TransactionClient;
@@ -102,6 +103,7 @@ export async function eimerOhneDatensatzErfassen(): Promise<void> {
         datum: true,
         grund: true,
         eimerId: true,
+        kategorie: true,
         gebinde: { select: { name: true, inhalt: true } },
       },
     });
@@ -115,6 +117,8 @@ export async function eimerOhneDatensatzErfassen(): Promise<void> {
       anzahl: number;
       eimer: Map<string, number>;
       erstesDatum: Date;
+      /// Kategorien der Zugänge, damit erfasste Eimer Bio bleiben.
+      kategorien: (Kategorie | null)[];
     };
     const posten = new Map<string, Posten>();
     for (const b of buchungen) {
@@ -130,10 +134,12 @@ export async function eimerOhneDatensatzErfassen(): Promise<void> {
         anzahl: 0,
         eimer: new Map<string, number>(),
         erstesDatum: b.datum,
+        kategorien: [],
       };
       p.anzahl += b.anzahl ?? 0;
       if (b.eimerId) p.eimer.set(b.eimerId, (p.eimer.get(b.eimerId) ?? 0) + b.menge);
       if (b.menge > 0 && !istUmlagernGrund(b.grund) && b.datum < p.erstesDatum) p.erstesDatum = b.datum;
+      if (b.menge > 0) p.kategorien.push(b.kategorie);
       posten.set(schluessel, p);
     }
     const offen = [...posten.values()]
@@ -166,10 +172,11 @@ export async function eimerOhneDatensatzErfassen(): Promise<void> {
         await tx.erzeugnisBuchung.create({
           data: { ...basis, anzahl: -p.fehlen, menge: -Math.round(p.inhalt * p.fehlen * 1000) / 1000 },
         });
+        const kategorie = kategorieAusQuellen(p.kategorien).kategorie;
         for (const kennung of kennungen) {
           nummer += 1;
           const eimer = await tx.eimer.create({ data: { erzeugnistypId: p.erzeugnistypId, nummer, kennung } });
-          await tx.erzeugnisBuchung.create({ data: { ...basis, anzahl: 1, menge: p.inhalt, eimerId: eimer.id } });
+          await tx.erzeugnisBuchung.create({ data: { ...basis, anzahl: 1, menge: p.inhalt, eimerId: eimer.id, kategorie } });
         }
       }
     });
