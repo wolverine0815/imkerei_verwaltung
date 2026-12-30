@@ -3,6 +3,8 @@
 // Datenbankzugriff, damit das Fenster (Client) und das PDF (Server) dieselben
 // Namen und Regeln nutzen.
 
+import { KATEGORIE_LABEL, kategorieAusQuellen, type Kategorie } from "@/lib/bio-status";
+
 export const ETIKETT_FELDER = [
   { schluessel: "sorte", name: "Sorte" },
   // Schlüssel "nummer" aus der ersten Fassung (gemerkte Wahl bleibt gültig).
@@ -107,6 +109,24 @@ export function postenCode(posten: PostenAngabe): string {
 /// die Suche nach einem gescannten Etikett nutzen dieselbe).
 export function postenSchluessel(posten: Omit<PostenAngabe, "erzeugnistypId">): string {
   return [posten.sorteId, posten.zustand, posten.gebindeId, posten.lagerortId].map((teil) => teil ?? "").join("|");
+}
+
+/// Bio oder konventionell fürs Etikett, aus den Zugängen im Lager (Regel in
+/// lib/bio-status.ts, gemischt = konventionell). Ein Eimer zählt für sich,
+/// egal wo er steht, ein Posten mit allem, was an diesem Lagerort dazukam.
+/// Leer, wenn die Angabe irgendwo fehlt: dann steht nichts auf dem Etikett.
+export function etikettKategorie(
+  buchungen: (Omit<PostenAngabe, "erzeugnistypId"> & { menge: number; eimerId: string | null; kategorie: string | null })[],
+  posten: Omit<PostenAngabe, "erzeugnistypId">,
+  eimerId: string | null,
+): string {
+  const zugaenge = buchungen.filter(
+    (buchung) =>
+      buchung.menge > 0 &&
+      (eimerId !== null ? buchung.eimerId === eimerId : postenSchluessel(buchung) === postenSchluessel(posten)),
+  );
+  const { kategorie } = kategorieAusQuellen(zugaenge.map((buchung) => buchung.kategorie as Kategorie | null));
+  return kategorie ? KATEGORIE_LABEL[kategorie] : "";
 }
 
 export type LagerCode = { art: "eimer"; eimerId: string } | ({ art: "posten" } & PostenAngabe);
