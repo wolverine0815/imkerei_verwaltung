@@ -23,6 +23,7 @@ Neue Abschnitte kommen oben hin.
 - Neu unter Einstellungen: **APIBIO**. Mitglieder des Vereins APIBIO schicken Bienenstände, Lager, Ernten und Abfüllungen an die APIBIO Verwaltung, von Hand oder automatisch. Ernten und Abfüllungen kommen dort als Vorschlag an. Völker, Behandlungen, Preise, Käufer, Notizen und Fotos bleiben in der App.
 - Stockkarten an die APIBIO-Kontrolle: Läuft bei APIBIO die Kontrolle, schickt die App auf Knopfdruck je Volk die Stockkarte als PDF dorthin, ab dem Tag, den APIBIO nennt. Nie automatisch, die Seite weist darauf hin, dass Stockkarten Völker und Behandlungen zeigen.
 - Bienenstand: Ohne Velutina-Status nutzt die Karte am PC die ganze Breite und ist höher. Bisher blieb links ein leeres Feld.
+- Etiketten im Lager: Ist beim Einlagern Bio oder konventionell angegeben, steht das jetzt von selbst auf dem Etikett. Ist die Angabe unvollständig, bleibt die Zeile weg.
 
 ## 1.3.0 (Sicherheitsupdate)
 

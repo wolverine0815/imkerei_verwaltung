@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { kategorieAusQuellen, type Kategorie } from "../bio-status";
 
 // Zuordnung der Daten der Imkereiverwaltung auf die Schnittstelle der APIBIO
 // Verwaltung (Vertrag Version 1, APIBIO_SCHNITTSTELLE.md). Reine Funktionen
@@ -10,7 +11,7 @@ import { createHash } from "node:crypto";
 // Preise, Käufer, Notizen oder Fotos.
 
 export type ApibioArt = "stand" | "lager" | "ernte" | "abfuellung";
-export type Kategorie = "BIO" | "KONVENTIONELL";
+export type { Kategorie };
 export type Produkt = "HONEY" | "WAX" | "POLLEN" | "PROPOLIS" | "BEE_BREAD";
 
 export type StandZeile = {
@@ -143,17 +144,9 @@ export function kategorieAusVoelkern(bioStatus: (string | null)[]): Kategorie | 
   return null;
 }
 
-/// Kategorie beim Abfüllen aus den Zugängen der Quelle: alle gleich → diese,
-/// Bio und konventionell gemischt → konventionell (`gemischt`), etwas
-/// unbekannt (und nichts Konventionelles) → leer.
-export function kategorieAusQuellen(kategorien: (Kategorie | null)[]): { kategorie: Kategorie | null; gemischt: boolean } {
-  if (kategorien.length === 0) return { kategorie: null, gemischt: false };
-  const bio = kategorien.includes("BIO");
-  const konventionell = kategorien.includes("KONVENTIONELL");
-  if (konventionell) return { kategorie: "KONVENTIONELL", gemischt: bio };
-  if (kategorien.every((kategorie) => kategorie === "BIO")) return { kategorie: "BIO", gemischt: false };
-  return { kategorie: null, gemischt: false };
-}
+// kategorieAusQuellen steht in lib/bio-status.ts, damit auch das Etikett im
+// Browser sie nutzen kann (dieses Modul braucht node:crypto).
+export { kategorieAusQuellen };
 
 // --- Stände und Lager ---------------------------------------------------------
 

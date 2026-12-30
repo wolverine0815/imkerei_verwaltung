@@ -12,6 +12,7 @@ import {
   ETIKETT_MAX,
   BOGEN_PLAETZE,
   eimerCode,
+  etikettKategorie,
   postenCode,
   type EtikettFeld,
   type EtikettFormat,
@@ -93,6 +94,11 @@ export function EtikettFenster({
   const standVon = (eimerId: string | null) =>
     ohneDoppelte(zugaenge.filter((b) => eimerId === null || b.eimerId === eimerId).map((b) => b.bienenstandName));
 
+  // Bio oder konventionell steht immer von selbst auf dem Etikett, sobald es im
+  // Lager gebucht ist. Kein Feld zum Ändern: Das Etikett soll nichts anderes
+  // sagen als die Buchungen.
+  const kategorieVon = (eimerId: string | null) => etikettKategorie(typ.buchungen, posten, eimerId);
+
   const [gewaehlt, setGewaehlt] = useState<string[]>(
     startEimer && posten.eimer.some((eimer) => eimer.id === startEimer) ? [startEimer] : posten.eimer.map((e) => e.id)
   );
@@ -137,7 +143,7 @@ export function EtikettFenster({
   const feldName = (feld: EtikettFeld) =>
     feld === "datum" && !honig ? "Datum" : ETIKETT_FELDER.find((f) => f.schluessel === feld)!.name;
 
-  function zeilenFuer(einzel: { gewicht: number; kennung: string; datum: Date; stand: string } | null) {
+  function zeilenFuer(einzel: { gewicht: number; kennung: string; datum: Date; stand: string; kategorie: string } | null) {
     const wert: Partial<Record<EtikettFeld, string>> = {
       zustand: werte.zustand,
       gewicht: einzel ? `${zahl(einzel.gewicht, einheit)} ${einheit}` : werte.gewicht,
@@ -148,10 +154,22 @@ export function EtikettFenster({
       imkerei: werte.imkerei,
       notiz: werte.notiz,
     };
-    return ETIKETT_FELDER.filter((feld) => feld.schluessel !== "sorte" && feld.schluessel !== "qr" && an(feld.schluessel))
+    const kategorie = einzel ? einzel.kategorie : kategorieVon(null);
+    const gewaehlte = ETIKETT_FELDER.filter((feld) => feld.schluessel !== "sorte" && feld.schluessel !== "qr" && an(feld.schluessel))
       .map((feld) => ({ name: feldName(feld.schluessel), wert: (wert[feld.schluessel] ?? "").trim() }))
       .filter((zeile) => zeile.wert);
+    return kategorie ? [{ name: "Kategorie", wert: kategorie }, ...gewaehlte] : gewaehlte;
   }
+
+  // Hinweis unter den Feldern, für alle gewählten Gebinde zusammen.
+  const kategorien = einzeln
+    ? [...eimerAuswahl.map((eimer) => kategorieVon(eimer.id)), ...(ohneAnzahl > 0 ? [kategorieVon(null)] : [])]
+    : [kategorieVon(null)];
+  const kategorieText = kategorien.every(Boolean)
+    ? "Bio oder konventionell kommt von selbst dazu, wie im Lager gebucht."
+    : kategorien.some(Boolean)
+      ? "Bio oder konventionell kommt von selbst dazu. Bei einem Teil fehlt die Angabe im Lager, dort bleibt sie weg."
+      : "Bio oder konventionell ist im Lager nicht angegeben und fehlt deshalb auf dem Etikett.";
 
   const titel = (an("sorte") && werte.sorte.trim()) || typ.name;
   const codePosten = postenCode({ erzeugnistypId: typ.id, ...posten });
@@ -165,6 +183,7 @@ export function EtikettFenster({
               kennung: eimerBezeichnung(eimer),
               datum: eimer.eingelagertAm,
               stand: standVon(eimer.id),
+              kategorie: kategorieVon(eimer.id),
             }),
             code: an("qr") ? eimerCode(eimer.id) : null,
             gebinde: `${posten.gebindeName} · ${eimerBezeichnung(eimer)}`,
@@ -267,6 +286,7 @@ export function EtikettFenster({
             );
           })}
         </div>
+        <p className="mt-1.5 text-xs text-muted">{kategorieText}</p>
         {einzeln && (
           <p className="mt-1.5 text-xs text-muted">Datum oder Stand leer lassen: dann steht bei jedem Eimer sein eigener.</p>
         )}
