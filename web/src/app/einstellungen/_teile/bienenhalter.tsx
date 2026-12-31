@@ -6,6 +6,7 @@ import { TelefonFeld } from "@/components/telefon-feld";
 import { MENUE_NAME_STANDARD } from "@/lib/menue-name";
 import { aktuellesKonto } from "@/lib/konto";
 import { istDemo } from "@/lib/demo";
+import { impressumLuecken } from "@/lib/impressum";
 import { entwicklerSeiten } from "@/lib/hauptzugang";
 import { PasswortAendernFormular } from "@/components/passwort-aendern-formular";
 import { KontoEmailKarte } from "@/components/konto-email-karte";
@@ -21,6 +22,8 @@ export async function BienenhalterInhalt({ kopf }: { kopf?: React.ReactNode }) {
   // Helfer sehen diese Seite nicht (proxy.ts), sie ändern ihr Passwort unter
   // Einstellungen -> Passwort. In der Demo gibt es kein Passwort.
   const konto = await aktuellesKonto();
+  const impressumWahl = konto?.art === "admin" && !istDemo();
+  const luecken = betrieb?.impressumZeigen ? impressumLuecken(betrieb) : [];
   const passwortKarte = konto && konto.art !== "nutzer" && !istDemo();
 
   return (
@@ -119,6 +122,32 @@ export async function BienenhalterInhalt({ kopf }: { kopf?: React.ReactNode }) {
               Steht oben im Menü neben dem Logo. Leer lassen für „{MENUE_NAME_STANDARD}“.
             </p>
           </div>
+
+          {impressumWahl && (
+            <div>
+              <input type="hidden" name="impressumWahl" value="1" />
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name="impressumZeigen"
+                  defaultChecked={betrieb?.impressumZeigen ?? false}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
+                />
+                <span>
+                  <span className="font-medium">Impressum auf der Anmeldeseite zeigen</span>
+                  <span className="mt-0.5 block text-xs text-muted">
+                    Name, Anschrift, E-Mail und Telefon von oben sind dann für jeden sichtbar, der die Adresse der App
+                    aufruft. Ohne Telefon bleibt die Zeile weg.
+                  </span>
+                </span>
+              </label>
+              {luecken.length > 0 && (
+                <p className="mt-2 rounded-md border border-gefahr-rand bg-gefahr-flaeche px-3 py-2 text-sm text-gefahr">
+                  Das Impressum ist noch nicht sichtbar. Es fehlt: {luecken.join(", ")}.
+                </p>
+              )}
+            </div>
+          )}
 
           <div>
             <Button type="submit">Speichern</Button>

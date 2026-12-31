@@ -903,6 +903,9 @@ model Betrieb {
   bundesland       String?
   /// Name neben dem Logo im Menü. Leer = "Imkereiverwaltung".
   menueName        String?
+  /// Name, Anschrift, E-Mail und Telefon als öffentliches Impressum zeigen
+  /// (/impressum, Link auf der Anmeldeseite). Nur auf ausdrücklichen Wunsch.
+  impressumZeigen  Boolean @default(false)
 
   /// Geheime Kennung in der Adresse des Kalender-Feeds. Wird beim ersten
   /// Speichern erzeugt und lässt sich neu würfeln, falls die Adresse einmal

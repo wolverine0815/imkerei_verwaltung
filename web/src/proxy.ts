@@ -17,8 +17,8 @@ import { nutzerIdAusKonto, nutzerSitzungGueltig, PASSWORT_SEITE } from "@/lib/nu
 // persönlichen Einladungslinks für Testzugänge (/einladung/<token>) - wer sie
 // öffnet, hat noch kein Konto. Dazu die Gesundheitsprüfung für Docker und
 // "Passwort vergessen" samt Link aus der Mail (/passwort-vergessen/<token>)
-// und robots.txt (sagt Suchmaschinen, dass hier nichts zu finden ist).
-const OEFFENTLICHE_PFADE = ["/login", "/passwort-vergessen", "/robots.txt", "/icon.png", "/apple-icon.png", "/manifest.webmanifest", "/api/gesund"];
+// und robots.txt sowie das Impressum, falls es eingeschaltet ist.
+const OEFFENTLICHE_PFADE = ["/login", "/passwort-vergessen", "/impressum", "/robots.txt", "/icon.png", "/apple-icon.png", "/manifest.webmanifest", "/api/gesund"];
 const EINRICHTUNG_PFAD = "/einrichtung";
 
 // Gibt es den Testzugang noch, und ist das Cookie nach dem letzten
@@ -35,6 +35,14 @@ async function testzugangAktiv(testzugangId: string, ausgestelltAm: number): Pro
 
 export async function proxy(request: NextRequest) {
   if (istDemo()) return demoProxy(request);
+  const antwort = await eigeneInstallation(request);
+  // Private Installation: keine Seite gehört in eine Suchmaschine, auch nicht
+  // die Anmeldung oder das Impressum (siehe app/robots.ts).
+  antwort.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return antwort;
+}
+
+async function eigeneInstallation(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/login" && (await einrichtungNoetig())) {
