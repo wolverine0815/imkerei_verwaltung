@@ -25,6 +25,8 @@ Neue Abschnitte kommen oben hin.
 - Bienenstand: Ohne Velutina-Status nutzt die Karte am PC die ganze Breite und ist höher. Bisher blieb links ein leeres Feld.
 - Etiketten im Lager: Ist beim Einlagern Bio oder konventionell angegeben, steht das jetzt von selbst auf dem Etikett. Ist die Angabe unvollständig, bleibt die Zeile weg.
 - Bienenstand: Unter der kleinen Karte steht jetzt ein Link zur Karte mit allen Ständen. Bisher sah der Hinweis nur so aus.
+- Impressum: Unter Einstellungen → Bienenhalter lässt sich ein Impressum einschalten. Es steht dann als Link auf der Anmeldeseite und zeigt Name, Anschrift, E-Mail und Telefon von dort. Von Haus aus ist es aus.
+- Suchmaschinen: Jede Seite der App sagt jetzt ausdrücklich, dass sie nicht in Suchergebnisse gehört. Bisher durften Suchmaschinen die Seiten nur nicht lesen, die bloße Adresse konnte trotzdem auftauchen.
 
 ## 1.3.0 (Sicherheitsupdate)
 

@@ -3261,6 +3261,8 @@ export async function betriebSpeichern(formData: FormData) {
       const wert = textOderUndefined(formData.get("bundesland"));
       return wert && istBundesland(wert) ? wert : null;
     })(),
+    // Den Haken sieht nur der Admin. Ohne das Feld bleibt die Wahl, wie sie ist.
+    ...(formData.has("impressumWahl") ? { impressumZeigen: formData.get("impressumZeigen") === "on" } : {}),
   };
 
   await prisma.betrieb.upsert({

@@ -1,20 +1,26 @@
 import { notFound } from "next/navigation";
 import { DemoTextSeite } from "@/components/demo-rahmen";
-import { impressum, istDemo } from "@/lib/demo";
+import { ImpressumRahmen } from "@/components/impressum-rahmen";
+import { istDemo } from "@/lib/demo";
+import { oeffentlichesImpressum } from "@/lib/impressum";
 import { aktuellesKonto } from "@/lib/konto";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Impressum · Imkereiverwaltung" };
 
-// Impressum der öffentlichen Demo. Name und Anschrift kommen aus den
-// Umgebungsvariablen IMPRESSUM_* (lib/demo.ts), nicht aus dem Code.
+// Impressum, ohne Anmeldung erreichbar. In der Demo kommen Name und Anschrift
+// aus den Umgebungsvariablen IMPRESSUM_*, sonst aus Einstellungen ->
+// Bienenhalter und nur, wenn es dort eingeschaltet ist (lib/impressum.ts).
 export default async function ImpressumPage() {
-  if (!istDemo()) notFound();
-  const angaben = impressum();
+  const demo = istDemo();
+  const angaben = await oeffentlichesImpressum();
+  if (!demo && !angaben) notFound();
   const angemeldet = (await aktuellesKonto()) !== null;
 
+  const Rahmen = demo ? DemoTextSeite : ImpressumRahmen;
+
   return (
-    <DemoTextSeite angemeldet={angemeldet}>
+    <Rahmen angemeldet={angemeldet}>
       <h1 className="text-2xl font-semibold tracking-tight">Impressum</h1>
       {angaben ? (
         <>
@@ -45,15 +51,22 @@ export default async function ImpressumPage() {
         <p>Die Angaben zum Betreiber sind noch nicht eingetragen.</p>
       )}
       <h2>Hinweis</h2>
-      <p>
-        Diese Seite ist eine Demo der kostenlosen Software Imkereiverwaltung. Alle Stände, Völker, Personen und Zahlen
-        darin sind erfunden. Sie dient nur zum Ausprobieren und ist kein Angebot für die Speicherung echter Daten.
-      </p>
-      <h2>Haftung für Links</h2>
-      <p>
-        Die Demo verlinkt auf fremde Seiten, etwa auf GitHub. Für deren Inhalt sind allein deren Betreiber
-        verantwortlich. Werden mir Rechtsverstöße bekannt, entferne ich den Link.
-      </p>
-    </DemoTextSeite>
+      {demo ? (
+        <>
+          <p>
+            Diese Seite ist eine Demo der kostenlosen Software Imkereiverwaltung. Alle Stände, Völker, Personen und
+            Zahlen darin sind erfunden. Sie dient nur zum Ausprobieren und ist kein Angebot für die Speicherung echter
+            Daten.
+          </p>
+          <h2>Haftung für Links</h2>
+          <p>
+            Die Demo verlinkt auf fremde Seiten, etwa auf GitHub. Für deren Inhalt sind allein deren Betreiber
+            verantwortlich. Werden mir Rechtsverstöße bekannt, entferne ich den Link.
+          </p>
+        </>
+      ) : (
+        <p>Das ist die interne Verwaltung einer Imkerei. Zugang haben nur der Betreiber und seine Helfer.</p>
+      )}
+    </Rahmen>
   );
 }
